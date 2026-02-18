@@ -1,0 +1,48 @@
+<?php
+$sidebar_nav_items = get_sidebar_nav_items();
+$current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
+?>
+<!-- Sidebar -->
+<div id="sidebar"
+  class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col -translate-x-full lg:translate-x-0">
+  <!-- Sidebar Header -->
+  <div class="flex items-center justify-between p-4 border-b">
+    <div class="flex items-center gap-3">
+      <?php if (!empty($company_info['logoUrl'])): ?>
+        <img src="<?= htmlspecialchars($company_info['logoUrl']) ?>" alt="Company Logo" class="h-8 w-8 rounded-md object-cover">
+      <?php else: ?>
+        <div class="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary">business_center</span>
+        </div>
+      <?php endif; ?>
+      <h2 class="text-xl font-bold text-primary"><?= htmlspecialchars($company_info['name'] ?? 'Timber Inc.') ?></h2>
+    </div>
+    <button id="close-sidebar-btn" class="p-2 text-gray-500 hover:text-primary rounded-full lg:hidden">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <!-- Navigation -->
+  <nav class="mt-4 flex flex-col flex-grow">
+    <?php foreach ($sidebar_nav_items as $item): ?>
+      <?php if (can_access($current_user['role'], $item['id'])): ?>
+        <?php
+          $is_active = $current_page === $item['id'];
+          $active_class = $is_active ? 'bg-primary/10 text-primary font-bold border-r-4 border-primary' : 'font-medium';
+        ?>
+        <a href="index.php?page=<?= $item['id'] ?>"
+          class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary cursor-pointer transition-colors <?= $active_class ?>">
+          <span class="material-symbols-outlined mr-4 <?= $item['colorClass'] ?>"><?= $item['icon'] ?></span>
+          <span><?= $item['name'] ?></span>
+        </a>
+      <?php endif; ?>
+    <?php endforeach; ?>
+  </nav>
+  <!-- Logout Button -->
+  <div class="p-4 border-t border-gray-200">
+    <a href="actions/logout.php"
+      class="flex items-center px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-lg cursor-pointer transition-colors font-medium">
+      <span class="material-symbols-outlined mr-3 text-red-500">logout</span>
+      <span>Logout</span>
+    </a>
+  </div>
+</div>

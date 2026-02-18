@@ -1,0 +1,65 @@
+<?php
+$stmt = $pdo->query("
+    SELECT i.*, c.name as customerName 
+    FROM invoices i 
+    JOIN customers c ON i.customer_id = c.id 
+    ORDER BY i.issue_date DESC");
+$invoices = $stmt->fetchAll();
+?>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Invoices</h1>
+    <div class="space-y-4">
+    <?php foreach($invoices as $invoice): ?>
+        <?php 
+        $status_color = $invoice['status'] == 'Paid' ? 'bg-green-100 text-green-800' : ($invoice['status'] == 'Overdue' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800');
+        ?>
+        <div onclick="openInvoiceDetailModal('<?= $invoice['id'] ?>')" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-primary cursor-pointer transition-all">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="font-bold text-primary"><?= htmlspecialchars($invoice['id']) ?></p>
+                    <p class="text-sm text-gray-700"><?= htmlspecialchars($invoice['customerName']) ?></p>
+                </div>
+                <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $status_color ?>"><?= htmlspecialchars($invoice['status']) ?></span>
+            </div>
+            <div class="mt-4 flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-gray-500">Issued: <?= date('d M, Y', strtotime($invoice['issue_date'])) ?></p>
+                    <p class="text-sm text-gray-500">Due: <?= date('d M, Y', strtotime($invoice['due_date'])) ?></p>
+                </div>
+                <p class="text-lg font-bold text-gray-900">₹<?= number_format($invoice['grand_total']) ?></p>
+            </div>
+        </div>
+    <?php endforeach; ?>
+    </div>
+</div>
+
+<!-- Invoice Detail Modal -->
+<div id="invoice-detail-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+    <div id="invoice-detail-content" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <!-- Content loaded via AJAX -->
+    </div>
+</div>
+
+<script>
+    const detailModal = document.getElementById('invoice-detail-modal');
+    const detailModalContent = document.getElementById('invoice-detail-content');
+
+    async function openInvoiceDetailModal(invoiceId) {
+        detailModal.classList.remove('hidden');
+        detailModal.classList.add('flex');
+        detailModalContent.innerHTML = '<div class="p-8 text-center">Loading...</div>';
+        
+        try {
+            const response = await fetch(`actions/get_invoice_details.php?id=${invoiceId}`);
+            const html = await response.text();
+            detailModalContent.innerHTML = html;
+        } catch (e) {
+            detailModalContent.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load invoice details.</div>';
+        }
+    }
+
+    function closeInvoiceDetailModal() {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+    }
+</script>

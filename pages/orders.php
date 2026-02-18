@@ -1,0 +1,242 @@
+<?php
+// --- PHP Logic for this page ---
+$all_statuses = ['All', 'Created', 'Accepted', 'Approved', 'Invoiced', 'Dispatched', 'Completed', 'Cancelled'];
+
+// Filters
+$filters = [
+    'status' => $_GET['status'] ?? 'All',
+    'search' => $_GET['search'] ?? '',
+    'date_from' => $_GET['date_from'] ?? '',
+    'date_to' => $_GET['date_to'] ?? '',
+    'sort_key' => 'order_date',
+    'sort_dir' => 'desc',
+];
+
+if (!empty($_GET['sort'])) {
+    list($filters['sort_key'], $filters['sort_dir']) = explode('-', $_GET['sort']);
+}
+
+$all_orders = get_orders_with_filters($pdo, $current_user, $filters);
+$customers = get_customers_with_filter($pdo);
+$products = get_all_products($pdo);
+
+// Pagination
+$page = isset($_GET['p']) ? (int)$_GET['p'] : 1;
+$items_per_page = 10;
+$total_items = count($all_orders);
+$total_pages = ceil($total_items / $items_per_page);
+$offset = ($page - 1) * $items_per_page;
+$paginated_orders = array_slice($all_orders, $offset, $items_per_page);
+?>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Orders</h1>
+            <p class="text-sm text-gray-500">Manage and track all customer orders.</p>
+        </div>
+        <button onclick="openCreateModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined">add</span>
+            Create New Order
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white p-4 rounded-xl border border-gray-200 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="text" name="search" placeholder="Search Order ID or Customer..." value="<?= htmlspecialchars($filters['search']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
+            <input type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
+            <input type="date" name="date_to" value="<?= htmlspecialchars($filters['date_to']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
+             <select name="sort" class="form-select w-full border-gray-300 rounded-lg" onchange="applyFilters()">
+                <option value="order_date-desc" <?= ($_GET['sort'] ?? '') == 'order_date-desc' ? 'selected' : '' ?>>Newest First</option>
+                <option value="order_date-asc" <?= ($_GET['sort'] ?? '') == 'order_date-asc' ? 'selected' : '' ?>>Oldest First</option>
+                <option value="amount-desc" <?= ($_GET['sort'] ?? '') == 'amount-desc' ? 'selected' : '' ?>>Amount (High-Low)</option>
+                <option value="amount-asc" <?= ($_GET['sort'] ?? '') == 'amount-asc' ? 'selected' : '' ?>>Amount (Low-High)</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Status Tabs -->
+    <div class="mb-4 overflow-x-auto no-scrollbar">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-6">
+                <?php foreach($all_statuses as $status): ?>
+                    <a href="#" onclick="filterByStatus('<?= $status ?>')" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm <?= $filters['status'] == $status ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' ?>">
+                        <?= $status ?>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Orders List -->
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="relative px-6 py-3"><span class="sr-only">View</span></th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            <?php if (empty($paginated_orders)): ?>
+                <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">No orders found.</td></tr>
+            <?php else: ?>
+                <?php foreach ($paginated_orders as $order): ?>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary"><?= htmlspecialchars($order['id']) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800"><?= htmlspecialchars($order['customerName']) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><?= date('d M, Y', strtotime($order['order_date'])) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800">₹<?= number_format($order['amount']) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?= get_order_status_class($order['status']) ?>">
+                            <?= htmlspecialchars($order['status']) ?>
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button onclick="openDetailModal('<?= $order['id'] ?>')" class="text-primary hover:underline">View</button>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <?php if ($total_pages > 1): ?>
+    <div class="flex items-center justify-between mt-6">
+        <a href="#" onclick="changePage(<?= max(1, $page - 1) ?>)" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
+        <span class="text-sm text-gray-700">Page <span class="font-semibold"><?= $page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
+        <a href="#" onclick="changePage(<?= min($total_pages, $page + 1) ?>)" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
+    </div>
+    <?php endif; ?>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="order-detail-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+    <div id="order-detail-content" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <!-- Content will be loaded here via AJAX -->
+    </div>
+</div>
+
+<!-- Create Order Modal -->
+<div id="order-create-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between p-4 border-b">
+            <h3 class="text-lg font-bold">Create New Order</h3>
+            <button onclick="closeCreateModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-6 overflow-y-auto">
+            <form id="create-order-form" action="actions/create_order.php" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Customer</label>
+                    <select name="customer_id" class="mt-1 form-select w-full border-gray-300 rounded-lg shadow-sm" required>
+                        <option value="">Select a customer</option>
+                        <?php foreach($customers as $customer): ?>
+                        <option value="<?= $customer['id'] ?>"><?= htmlspecialchars($customer['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div id="order-items-container" class="space-y-3">
+                    <!-- Item rows will be added here -->
+                </div>
+                <button type="button" onclick="addOrderItem()" class="text-sm font-medium text-primary hover:underline">+ Add Product</button>
+            </form>
+        </div>
+        <div class="p-4 bg-gray-50 border-t rounded-b-xl flex justify-end">
+            <button type="button" onclick="closeCreateModal()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">Cancel</button>
+            <button type="submit" form="create-order-form" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary border border-transparent rounded-lg shadow-sm hover:opacity-90">Create Order</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const productsData = <?= json_encode($products) ?>;
+
+    function applyFilters() {
+        const url = new URL(window.location);
+        url.searchParams.set('search', document.querySelector('[name=search]').value);
+        url.searchParams.set('date_from', document.querySelector('[name=date_from]').value);
+        url.searchParams.set('date_to', document.querySelector('[name=date_to]').value);
+        url.searchParams.set('sort', document.querySelector('[name=sort]').value);
+        url.searchParams.set('p', '1'); // Reset to page 1
+        window.location.href = url.toString();
+    }
+    
+    function filterByStatus(status) {
+        const url = new URL(window.location);
+        url.searchParams.set('status', status);
+        url.searchParams.set('p', '1');
+        window.location.href = url.toString();
+    }
+    
+    function changePage(page) {
+        const url = new URL(window.location);
+        url.searchParams.set('p', page);
+        window.location.href = url.toString();
+    }
+
+    // --- Modal Logic ---
+    const detailModal = document.getElementById('order-detail-modal');
+    const detailModalContent = document.getElementById('order-detail-content');
+    const createModal = document.getElementById('order-create-modal');
+
+    async function openDetailModal(orderId) {
+        detailModal.classList.remove('hidden');
+        detailModal.classList.add('flex');
+        detailModalContent.innerHTML = '<div class="p-8 text-center">Loading...</div>';
+        
+        try {
+            const response = await fetch(`actions/get_order_details.php?id=${orderId}`);
+            const html = await response.text();
+            detailModalContent.innerHTML = html;
+        } catch (e) {
+            detailModalContent.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load order details.</div>';
+        }
+    }
+
+    function closeModal() {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+    }
+
+    function openCreateModal() {
+        createModal.classList.remove('hidden');
+        createModal.classList.add('flex');
+        document.getElementById('order-items-container').innerHTML = '';
+        addOrderItem();
+    }
+    
+    function closeCreateModal() {
+        createModal.classList.add('hidden');
+        createModal.classList.remove('flex');
+    }
+
+    let itemIndex = 0;
+    function addOrderItem() {
+        const container = document.getElementById('order-items-container');
+        const itemHtml = `
+            <div class="grid grid-cols-12 gap-2 items-center" id="item-row-${itemIndex}">
+                <select name="items[${itemIndex}][product_id]" class="col-span-6 form-select w-full border-gray-300 rounded-lg shadow-sm text-sm" required>
+                    <option value="">Select product</option>
+                    ${productsData.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                </select>
+                <input type="number" name="items[${itemIndex}][quantity]" placeholder="Qty" value="1" min="1" class="col-span-3 form-input w-full border-gray-300 rounded-lg shadow-sm text-sm" required>
+                <input type="number" name="items[${itemIndex}][unitPrice]" placeholder="Price" step="0.01" class="col-span-2 form-input w-full border-gray-300 rounded-lg shadow-sm text-sm" required>
+                <button type="button" onclick="removeOrderItem(${itemIndex})" class="col-span-1 text-red-500 hover:text-red-700">&times;</button>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', itemHtml);
+        itemIndex++;
+    }
+
+    function removeOrderItem(index) {
+        document.getElementById(`item-row-${index}`).remove();
+    }
+</script>
