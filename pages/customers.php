@@ -44,10 +44,10 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
         </button>
     </div>
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-      <a href="index.php?page=customers&filter=all" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold <?= $filter === 'all' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">All Partners</a>
-      <a href="index.php?page=customers&filter=dealers" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'dealers' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">Dealers</a>
-      <a href="index.php?page=customers&filter=retailers" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'retailers' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">Retailers</a>
-      <a href="index.php?page=customers&filter=overdue" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'overdue' ? 'bg-red-500 text-white' : 'bg-white border border-gray-200 text-red-600' ?>">Overdue</a>
+      <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=all" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold <?= $filter === 'all' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">All Partners</a>
+      <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=dealers" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'dealers' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">Dealers</a>
+      <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=retailers" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'retailers' ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600' ?>">Retailers</a>
+      <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=overdue" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-medium <?= $filter === 'overdue' ? 'bg-red-500 text-white' : 'bg-white border border-gray-200 text-red-600' ?>">Overdue</a>
     </div>
   </div>
 
@@ -74,9 +74,9 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
    <!-- Pagination -->
   <?php if ($total_pages > 1): ?>
     <div class="flex items-center justify-between mt-6 px-4">
-        <a href="index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $page - 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $page - 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
         <span class="text-sm text-gray-700">Page <span class="font-semibold"><?= $page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
-        <a href="index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $page + 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $page + 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
     </div>
   <?php endif; ?>
 </div>
@@ -91,7 +91,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
             </button>
         </div>
         <div class="p-6 overflow-y-auto">
-            <form id="customer-form" action="actions/save_customer.php" method="POST" class="space-y-4">
+            <form id="customer-form" action="<?= BASE_PATH ?>/actions/save_customer.php" method="POST" class="space-y-4">
                 <input type="hidden" name="customer_id" id="customer_id">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -220,7 +220,7 @@ async function openCustomerDetailModal(customerId) {
     detailModalContent.innerHTML = '<div class="p-8 text-center">Loading...</div>';
     
     try {
-        const response = await fetch(`actions/get_customer_details.php?id=${customerId}`);
+        const response = await fetch(`<?= BASE_PATH ?>/actions/get_customer_details.php?id=${customerId}`);
         const html = await response.text();
         detailModalContent.innerHTML = html;
     } catch (e) {
@@ -247,7 +247,7 @@ verifyBtn.addEventListener('click', async () => {
     gstinStatus.textContent = '';
     
     try {
-        const response = await fetch(`api/verify_gstin.php?gstin=${gstin}`);
+        const response = await fetch(`<?= BASE_PATH ?>/api/verify_gstin.php?gstin=${gstin}`);
         if (!response.ok) {
             throw new Error('Verification failed');
         }

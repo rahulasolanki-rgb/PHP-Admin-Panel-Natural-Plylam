@@ -133,7 +133,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
             <button onclick="closeCreateModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
         </div>
         <div class="p-6 overflow-y-auto">
-            <form id="create-order-form" action="actions/create_order.php" method="POST" class="space-y-4">
+            <form id="create-order-form" action="<?= BASE_PATH ?>/actions/create_order.php" method="POST" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Customer</label>
                     <select name="customer_id" class="mt-1 form-select w-full border-gray-300 rounded-lg shadow-sm" required>
@@ -193,7 +193,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
         detailModalContent.innerHTML = '<div class="p-8 text-center">Loading...</div>';
         
         try {
-            const response = await fetch(`actions/get_order_details.php?id=${orderId}`);
+            const response = await fetch(`<?= BASE_PATH ?>/actions/get_order_details.php?id=${orderId}`);
             const html = await response.text();
             detailModalContent.innerHTML = html;
         } catch (e) {

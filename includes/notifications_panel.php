@@ -5,7 +5,7 @@
         <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
         <div class="flex items-center gap-2">
             <?php if(count($notifications) > 0): ?>
-                <a href="actions/clear_notifications.php" class="text-sm font-medium text-primary hover:opacity-80">
+                <a href="<?= BASE_PATH ?>/actions/clear_notifications.php" class="text-sm font-medium text-primary hover:opacity-80">
                     Clear All
                 </a>
             <?php endif; ?>
@@ -26,7 +26,7 @@
         <?php else: ?>
           <?php foreach($notifications as $notification): ?>
             <?php $details = get_notification_details($notification['type']); ?>
-            <a href="index.php?page=<?= htmlspecialchars($notification['link'] ?? '#') ?>" class="flex items-start gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+            <a href="<?= BASE_PATH ?>/index.php?page=<?= htmlspecialchars($notification['link'] ?? '#') ?>" class="flex items-start gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
               <!-- Icon -->
               <div class="relative flex-shrink-0">
                 <div class="w-10 h-10 rounded-full flex items-center justify-center <?= htmlspecialchars($details['colorClass']) ?>">

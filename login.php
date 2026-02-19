@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once 'config/base_path.php';
 
 // If the user is already logged in, redirect to the dashboard
 if (isset($_SESSION['user'])) {
@@ -19,8 +20,7 @@ if (isset($_SESSION['login_error'])) {
   <meta charset="utf-8" />
   <title>Natural Plylam Admin Panel - Login</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/x-icon" href="<?= BASE_PATH ?>/favicon.ico" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root { --color-primary: 19, 91, 236; }
@@ -39,6 +39,7 @@ if (isset($_SESSION['login_error'])) {
         },
     }
   </script>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50 font-display">
 
@@ -52,7 +53,7 @@ if (isset($_SESSION['login_error'])) {
         Sign in to your account
       </p>
     </div>
-    <form class="mt-8 space-y-6" action="actions/login_action.php" method="POST">
+    <form class="mt-8 space-y-6" action="<?= BASE_PATH ?>/actions/login_action.php" method="POST">
       <div class="rounded-md shadow-sm -space-y-px">
         <div>
           <label for="email-address" class="sr-only">Email address</label>

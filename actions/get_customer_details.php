@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once '../config/base_path.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
@@ -75,7 +76,7 @@ $can_edit = in_array($current_user['role'], ['Manager', 'Super Admin']);
                  <?php if(empty($notes)): ?><p class="text-sm text-gray-500">No notes for this partner.</p><?php endif; ?>
             </ul>
              <?php if($can_edit): ?>
-            <form action="actions/add_customer_note.php" method="POST" class="mt-4">
+            <form action="<?= BASE_PATH ?>/actions/add_customer_note.php" method="POST" class="mt-4">
                 <input type="hidden" name="customer_id" value="<?= $customer_id ?>">
                 <textarea name="note" rows="2" class="form-textarea w-full border-gray-300 rounded-lg text-sm" placeholder="Add a new note..."></textarea>
                 <button type="submit" class="mt-2 w-full px-3 py-1.5 text-xs font-bold text-white bg-primary rounded-lg hover:opacity-90">Add Note</button>

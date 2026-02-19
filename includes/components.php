@@ -18,7 +18,7 @@ function render_customer_card($customer, $can_approve) {
         </div>
         <div class="flex items-center gap-2">
             <?php if ($customer['status'] === 'Pending Approval' && $can_approve): ?>
-                <a href="actions/approve_customer.php?id=<?= $customer['id'] ?>" class="px-3 py-1.5 text-xs font-bold text-white bg-green-500 rounded-lg hover:bg-green-600">Approve</a>
+                <a href="<?= BASE_PATH ?>/actions/approve_customer.php?id=<?= $customer['id'] ?>" class="px-3 py-1.5 text-xs font-bold text-white bg-green-500 rounded-lg hover:bg-green-600">Approve</a>
             <?php endif; ?>
             <button onclick="openCustomerDetailModal(<?= $customer['id'] ?>)" class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200">View</button>
         </div>

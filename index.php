@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once 'config/base_path.php';
 
 // If the user is not logged in, redirect to the login page
 if (!isset($_SESSION['user'])) {

@@ -31,7 +31,7 @@ $sales_persons = $stmt->fetchAll();
                         <p class="text-xl font-bold text-gray-800"><?= $person['assignedOrders'] ?></p>
                     </div>
                      <div class="col-span-2 sm:col-span-1 mt-2 sm:mt-0 sm:text-right">
-                         <a href="index.php?page=orders&sales_person_id=<?= $person['id'] ?>" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:opacity-90">View Orders</a>
+                         <a href="<?= BASE_PATH ?>/index.php?page=orders&sales_person_id=<?= $person['id'] ?>" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:opacity-90">View Orders</a>
                      </div>
                 </div>
             </div>

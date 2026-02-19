@@ -12,7 +12,7 @@ $current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
         $font_class = $is_active ? 'font-bold' : 'font-medium';
         $fill_style = ($is_active && $item['filled']) ? "font-variation-settings: 'FILL' 1;" : '';
       ?>
-      <a href="index.php?page=<?= $item['id'] ?>" class="flex flex-col items-center gap-1 w-16 <?= $text_class ?>">
+      <a href="<?= BASE_PATH ?>/index.php?page=<?= $item['id'] ?>" class="flex flex-col items-center gap-1 w-16 <?= $text_class ?>">
         <span class="material-symbols-outlined <?= $item['colorClass'] ?>" style="<?= $fill_style ?>">
           <?= $item['icon'] ?>
         </span>

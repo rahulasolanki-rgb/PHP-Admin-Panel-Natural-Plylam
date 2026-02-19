@@ -52,7 +52,7 @@ $users = get_all_users($pdo);
 <!-- Add/Edit User Modal -->
 <div id="user-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
-        <form id="user-form" action="actions/save_user.php" method="POST">
+        <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b">
                 <h3 id="user-modal-title" class="text-lg font-bold">Add New User</h3>
                 <button type="button" onclick="closeUserModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
@@ -132,7 +132,7 @@ async function openDetailModal(userId) {
     userDetailContent.innerHTML = '<div class="p-8 text-center">Loading...</div>';
     
     try {
-        const response = await fetch(`actions/get_user_details.php?id=${userId}`);
+        const response = await fetch(`<?= BASE_PATH ?>/actions/get_user_details.php?id=${userId}`);
         const html = await response.text();
         userDetailContent.innerHTML = html;
     } catch (e) {

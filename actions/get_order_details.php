@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once '../config/base_path.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
@@ -80,13 +81,13 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
 <!-- Modal Footer -->
 <div class="p-4 bg-gray-50 border-t flex flex-wrap justify-end gap-3">
     <?php if ($can_accept): ?>
-        <a href="actions/update_order_status.php?id=<?= $order['id'] ?>&status=Accepted" class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg">Accept Order</a>
+        <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Accepted" class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg">Accept Order</a>
     <?php endif; ?>
     <?php if ($can_approve): ?>
-        <a href="actions/update_order_status.php?id=<?= $order['id'] ?>&status=Approved" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg">Approve Order</a>
+        <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Approved" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg">Approve Order</a>
     <?php endif; ?>
     <?php if ($can_invoice): ?>
-        <a href="actions/update_order_status.php?id=<?= $order['id'] ?>&status=Invoiced" onclick="alert('Invoice generated successfully!');" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">Generate Invoice</a>
+        <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Invoiced" onclick="alert('Invoice generated successfully!');" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">Generate Invoice</a>
     <?php endif; ?>
     <button onclick="downloadOrderAsPdf()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Download PDF</button>
     <button id="share-order-btn" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg hidden">Share</button>

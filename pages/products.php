@@ -32,7 +32,7 @@ if ($active_category !== 'All') {
     <div class="mb-4">
         <div class="flex space-x-2 border-b">
         <?php foreach($categories as $category): ?>
-            <a href="index.php?page=products&category=<?= $category ?>&search=<?= urlencode($search) ?>" class="px-3 py-2 text-sm font-medium <?= $active_category == $category ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700' ?>">
+            <a href="<?= BASE_PATH ?>/index.php?page=products&category=<?= $category ?>&search=<?= urlencode($search) ?>" class="px-3 py-2 text-sm font-medium <?= $active_category == $category ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700' ?>">
                 <?= $category ?>
             </a>
         <?php endforeach; ?>
@@ -70,7 +70,7 @@ if ($active_category !== 'All') {
 <!-- Add/Edit Product Modal -->
 <div id="product-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
-        <form id="product-form" action="actions/save_product.php" method="POST" class="flex flex-col h-full">
+        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="flex flex-col h-full">
             <div class="flex items-center justify-between p-4 border-b">
                 <h3 id="product-modal-title" class="text-lg font-bold">Add New Product</h3>
                 <button type="button" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
@@ -136,7 +136,7 @@ if ($active_category !== 'All') {
 <!-- Adjust Stock Modal -->
 <div id="stock-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
-         <form action="actions/adjust_stock.php" method="POST">
+         <form action="<?= BASE_PATH ?>/actions/adjust_stock.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b">
                 <h3 class="text-lg font-bold">Adjust Stock</h3>
                 <button type="button" onclick="closeStockModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
