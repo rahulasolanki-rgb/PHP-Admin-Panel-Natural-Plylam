@@ -2,7 +2,7 @@
 $current_page_title = get_page_title($page);
 ?>
 <!-- TopAppBar -->
-<div class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 lg:ml-72">
+<div class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200">
   <div class="flex items-center p-4 pb-2 justify-between">
     <div class="flex w-12 shrink-0 items-center">
       <button id="open-sidebar-btn" class="p-2 -ml-2 text-gray-600 hover:text-primary lg:hidden">

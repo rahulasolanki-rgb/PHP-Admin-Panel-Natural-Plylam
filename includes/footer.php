@@ -21,23 +21,25 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeSidebar() {
         sidebar.classList.add('-translate-x-full');
         sidebar.classList.remove('translate-x-0');
-        backdrop.classList.add('hidden');
         mainContent.style.marginLeft = '0';
         if (notificationsPanel.classList.contains('hidden')) {
             backdrop.classList.add('hidden');
         }
     }
+    
+    function closeNotifications() {
+        notificationsPanel.classList.add('hidden');
+        if (sidebar.classList.contains('-translate-x-full')) {
+            backdrop.classList.add('hidden');
+        }
+    }
 
     function toggleNotifications() {
-        const isHidden = notificationsPanel.classList.contains('hidden');
-        if (isHidden) {
+        if (notificationsPanel.classList.contains('hidden')) {
             notificationsPanel.classList.remove('hidden');
             backdrop.classList.remove('hidden');
         } else {
-            notificationsPanel.classList.add('hidden');
-            if (sidebar.classList.contains('-translate-x-full')) {
-               backdrop.classList.add('hidden');
-            }
+            closeNotifications();
         }
     }
     
@@ -50,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
     backdrop?.addEventListener('click', () => {
         closeSidebar();
-        toggleNotifications();
+        closeNotifications();
     });
 
     // Sidebar behavior on larger screens

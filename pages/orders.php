@@ -71,7 +71,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     </div>
     
     <!-- Orders List -->
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>

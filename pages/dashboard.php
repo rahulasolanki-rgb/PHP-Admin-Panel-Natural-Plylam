@@ -23,7 +23,7 @@ function get_order_status_class_dashboard($status) {
 }
 ?>
 
-<div class="p-4">
+<div class="p-2 sm:p-4">
   <!-- Stats Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
