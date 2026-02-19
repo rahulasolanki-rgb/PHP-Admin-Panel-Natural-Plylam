@@ -60,7 +60,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     <div class="mb-4 overflow-x-auto no-scrollbar pb-2">
         <div class="flex gap-2">
             <?php foreach($all_statuses as $status): ?>
-                <a href="#" onclick="event.preventDefault(); updateAllFilters({status: '<?= $status ?>'})" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap <?= $filters['status'] == $status ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300' ?>">
+                <a href="#" onclick="event.preventDefault(); updateAllFilters({status: '<?= $status ?>'})" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap <?= $filters['status'] == $status ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600' ?>">
                     <?= $status ?>
                 </a>
             <?php endforeach; ?>

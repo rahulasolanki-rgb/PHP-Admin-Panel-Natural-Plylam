@@ -18,12 +18,12 @@ if (isset($_SESSION['login_error'])) {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Natural Plylam Admin Panel - Login</title>
+  <title>Timber Inc. Admin Panel - Login</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="<?= BASE_PATH ?>/favicon.ico" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --color-primary: 19, 91, 236; }
+    :root { --color-primary: 79, 70, 229; } /* Vibrant Indigo */
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -47,7 +47,7 @@ if (isset($_SESSION['login_error'])) {
   <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-xl shadow-lg border border-gray-200">
     <div>
       <h2 class="text-3xl font-bold text-center text-gray-900">
-        Natural Plylam Admin
+        Timber Inc. Admin Panel
       </h2>
       <p class="mt-2 text-center text-sm text-gray-600">
         Sign in to your account

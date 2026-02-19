@@ -34,7 +34,7 @@ if ($active_category !== 'All') {
     <div class="mb-6 overflow-x-auto no-scrollbar pb-2">
         <div class="flex gap-2">
         <?php foreach($categories as $category): ?>
-            <a href="<?= BASE_PATH ?>/index.php?page=products&category=<?= urlencode($category) ?>&search=<?= urlencode($search) ?>" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap <?= $active_category == $category ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300' ?>">
+            <a href="<?= BASE_PATH ?>/index.php?page=products&category=<?= urlencode($category) ?>&search=<?= urlencode($search) ?>" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap <?= $active_category == $category ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600' ?>">
                 <?= htmlspecialchars($category) ?>
             </a>
         <?php endforeach; ?>
@@ -59,8 +59,8 @@ if ($active_category !== 'All') {
                         </div>
                     </div>
                     <div class="p-2 bg-gray-50 border-t flex justify-end gap-2 dark:bg-gray-700/50 dark:border-gray-700">
-                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
-                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
+                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
                     </div>
                 </div>
             <?php endforeach; ?>
