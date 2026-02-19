@@ -26,25 +26,29 @@ function get_order_status_class_dashboard($status) {
 <div class="p-2 sm:p-4">
   <!-- Stats Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center"><span class="material-symbols-outlined text-blue-500">trending_up</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500">Total Sales</p>
         <p class="text-2xl font-bold text-gray-900">₹<?= number_format($stats['totalSales']) ?></p>
       </div>
     </div>
-    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center"><span class="material-symbols-outlined text-emerald-500">add_shopping_cart</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500">New Orders</p>
         <p class="text-2xl font-bold text-gray-900"><?= $stats['newOrders'] ?></p>
       </div>
     </div>
-    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center"><span class="material-symbols-outlined text-amber-500">inventory_2</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500">Low Stock</p>
         <p class="text-2xl font-bold text-gray-900"><?= $stats['lowStockItems'] ?></p>
       </div>
     </div>
-    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center"><span class="material-symbols-outlined text-indigo-500">pending_actions</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500">Approvals</p>
         <p class="text-2xl font-bold text-gray-900"><?= $stats['pendingApprovals'] ?></p>
@@ -55,7 +59,7 @@ function get_order_status_class_dashboard($status) {
   <!-- Charts and Recent Orders -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Sales Chart -->
-    <div class="lg:col-span-3 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
       <h2 class="text-lg font-bold text-gray-800 mb-4">Sales Overview</h2>
       <div class="flex items-end h-64 space-x-2 sm:space-x-4">
         <?php foreach($sales_data as $data): ?>
@@ -71,7 +75,7 @@ function get_order_status_class_dashboard($status) {
     </div>
 
     <!-- Recent Orders -->
-    <div class="lg:col-span-3 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
       <h2 class="text-lg font-bold text-gray-800 mb-4">Recent Orders</h2>
       <div class="space-y-4">
         <?php foreach($recent_orders as $order): ?>

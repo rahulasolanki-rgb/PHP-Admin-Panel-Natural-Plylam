@@ -18,10 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
-        // NOTE: In a real application, passwords must be hashed.
-        // This is a direct comparison for demonstration purposes based on the seed data.
-        // Example with hashed passwords: if ($user && password_verify($password, $user['password']))
-        if ($user && $password === $user['password']) {
+        // Verify password against the stored hash
+        if ($user && password_verify($password, $user['password'])) {
             
             // Prevent customers from logging into the admin panel
             if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
@@ -38,6 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'role' => $user['role'],
                 'customer_id' => $user['customer_id']
             ];
+            
+            // Regenerate session ID to prevent session fixation
+            session_regenerate_id(true);
             
             // Redirect to the dashboard
             header('Location: ../index.php');

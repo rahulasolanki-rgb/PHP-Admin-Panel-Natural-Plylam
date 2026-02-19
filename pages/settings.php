@@ -3,15 +3,30 @@
 $company_info = get_company_info($pdo);
 $tally_config = ['ip_address' => '192.168.1.100', 'port' => 9000, 'company_name' => 'Natural Plylam (23-24)'];
 $tally_logs = [['type' => 'Import', 'description' => 'Manual sync triggered.', 'timestamp' => '2024-08-01 10:05:00'], ['type' => 'Error', 'description' => 'Failed to connect.', 'timestamp' => '2024-07-30 11:00:00']];
+
+$message = null;
+if (isset($_SESSION['settings_message'])) {
+    $message = $_SESSION['settings_message'];
+    unset($_SESSION['settings_message']);
+}
 ?>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-2xl font-bold text-gray-900 mb-6">Settings</h1>
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+        <?php if ($message): ?>
+            <div class="px-4 py-2 text-sm rounded-lg <?= $message['type'] === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' ?>">
+                <?= htmlspecialchars($message['text']) ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
 
     <div x-data="{ activeTab: 'general' }">
         <!-- Tabs -->
         <div class="border-b border-gray-200">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
                 <a href="#" @click.prevent="activeTab = 'general'" :class="{ 'border-primary text-primary': activeTab === 'general', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab !== 'general' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">General</a>
+                <a href="#" @click.prevent="activeTab = 'security'" :class="{ 'border-primary text-primary': activeTab === 'security', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab !== 'security' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">Security</a>
                 <a href="#" @click.prevent="activeTab = 'tally'" :class="{ 'border-primary text-primary': activeTab === 'tally', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab !== 'tally' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">Tally ERP</a>
             </nav>
         </div>
@@ -48,6 +63,30 @@ $tally_logs = [['type' => 'Import', 'description' => 'Manual sync triggered.', '
                         <p class="text-sm text-gray-600">Choose a primary color for the admin panel.</p>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Security Settings Panel -->
+        <div x-show="activeTab === 'security'" class="mt-6">
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900">Change Password</h3>
+                <form action="<?= BASE_PATH ?>/actions/change_password.php" method="POST" class="mt-4 space-y-4">
+                    <div>
+                        <label for="current_password" class="block text-sm font-medium text-gray-700">Current Password</label>
+                        <input type="password" name="current_password" id="current_password" required class="mt-1 form-input w-full border-gray-300 rounded-lg">
+                    </div>
+                     <div>
+                        <label for="new_password" class="block text-sm font-medium text-gray-700">New Password</label>
+                        <input type="password" name="new_password" id="new_password" required class="mt-1 form-input w-full border-gray-300 rounded-lg">
+                    </div>
+                     <div>
+                        <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" required class="mt-1 form-input w-full border-gray-300 rounded-lg">
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Update Password</button>
+                    </div>
+                </form>
             </div>
         </div>
 

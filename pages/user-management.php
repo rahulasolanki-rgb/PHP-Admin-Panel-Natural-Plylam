@@ -15,7 +15,7 @@ $users = get_all_users($pdo);
     </div>
 
     <!-- Users Table -->
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
@@ -27,7 +27,7 @@ $users = get_all_users($pdo);
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 <?php foreach($users as $user): ?>
-                <tr>
+                <tr class="hover:bg-gray-50">
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm font-medium text-gray-900"><?= htmlspecialchars($user['name']) ?></div>
                         <div class="text-sm text-gray-500"><?= htmlspecialchars($user['email']) ?></div>

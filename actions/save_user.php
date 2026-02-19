@@ -22,18 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (empty($id)) {
             // Create new user
-            // In a real app, you MUST hash the password.
-            // $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             $sql = "INSERT INTO users (name, phone, email, password, role, status) VALUES (?, ?, ?, ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$name, $phone, $email, $password, $role, $status]);
+            $stmt->execute([$name, $phone, $email, $hashed_password, $role, $status]);
         } else {
             // Update existing user
             if (!empty($password)) {
-                // $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
                 $sql = "UPDATE users SET name = ?, phone = ?, email = ?, password = ?, role = ?, status = ? WHERE id = ?";
                 $stmt = $pdo->prepare($sql);
-                $stmt->execute([$name, $phone, $email, $password, $role, $status, $id]);
+                $stmt->execute([$name, $phone, $email, $hashed_password, $role, $status, $id]);
             } else {
                 // Update without changing password
                 $sql = "UPDATE users SET name = ?, phone = ?, email = ?, role = ?, status = ? WHERE id = ?";

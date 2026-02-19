@@ -47,7 +47,7 @@ $outstanding = $stmt_out->fetchAll();
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                     <?php foreach($product_movement as $prod): ?>
-                        <tr>
+                        <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3 text-sm text-gray-800"><?= htmlspecialchars($prod['productName']) ?></td>
                             <td class="px-4 py-3 text-sm text-gray-600 font-semibold text-right"><?= $prod['unitsSold'] ?></td>
                         </tr>
@@ -70,7 +70,7 @@ $outstanding = $stmt_out->fetchAll();
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                     <?php foreach($outstanding as $item): ?>
-                        <tr>
+                        <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3 text-sm text-gray-800">
                                 <?= htmlspecialchars($item['customerName']) ?><br>
                                 <span class="text-xs text-red-600">Due: <?= date('d M, Y', strtotime($item['due_date'])) ?></span>
