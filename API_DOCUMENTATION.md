@@ -1,164 +1,158 @@
 # Timber & Plywood - Mobile App API Documentation
 
-This document provides details on the RESTful API endpoints available to support the Customer and Sales Person mobile applications.
+This document provides details on RESTful API endpoints available for Android customer and sales representative apps.
 
 ## Authentication
 
-The API uses a token-based authentication system.
+The API uses bearer-token authentication.
 
-1.  **Obtain a Token:** Make a `POST` request to `/api/login.php` with the user's `email` and `password`. On success, the API will return a JSON object containing an authentication `token`.
+1. **Obtain a token:** Send a `POST` request to `/api/login.php`.
+2. **Use the token:** Include in all protected requests as:
+   `Authorization: Bearer <token>`
 
-    ```json
-    {
-      "success": true,
-      "token": "a1b2c3d4e5f6...",
-      "user": {
-        "id": 4,
-        "name": "Priya Singh (BuildRight)",
-        "role": "Customer"
-      }
+### `POST /api/login.php`
+Authenticate customer/sub-user/sales users.
+
+- **Request Body:** form-data or JSON
+  - `email` (required)
+  - `password` (required)
+  - `app_role` (optional, e.g. `Customer`, `Sub-user`, `Sales Person`)
+- **Response:**
+  ```json
+  {
+    "success": true,
+    "token": "a1b2c3d4...",
+    "user": {
+      "id": 4,
+      "name": "Priya Singh (BuildRight)",
+      "role": "Customer"
     }
-    ```
-
-2.  **Using the Token:** For all subsequent requests to protected endpoints, you must include the token in the `Authorization` header with the `Bearer` scheme.
-
-    `Authorization: Bearer a1b2c3d4e5f6...`
+  }
+  ```
 
 ---
 
-## Endpoints
+## Customer App Endpoints
 
-### Authentication
+_Requires Customer or Sub-user token._
 
-#### `POST /api/login.php`
-Authenticates a user and returns a token.
-
--   **Request Body (form-data):**
-    -   `email`: User's email address.
-    -   `password`: User's password.
--   **Response:** See authentication example above.
-
-#### `POST /api/register.php`
-Registers a new customer. The account will be created with `Pending Approval` status.
-
--   **Request Body (form-data):**
-    -   `name`: Business Name
-    -   `contactPerson`: Contact Person's Name
-    -   `phone`: Phone Number
-    -   `email`: Email Address
-    -   `password`: Desired password
-
----
-
-### Customer App Endpoints
-
-_Requires Customer or Sub-user authentication token._
+### Products
 
 #### `GET /api/products.php`
-Fetches a list of all active products for the catalog.
+Fetches all active products for catalog browsing.
 
--   **Response:**
-    ```json
-    [
-      {
-        "id": "PLY-001",
-        "name": "18mm Gurjan Plywood (8x4)",
-        "category": "Plywood",
-        "price": "2200.00",
-        "stock_status": "In Stock"
-      },
-      ...
-    ]
-    ```
+### Cart
 
-#### `GET /api/orders.php`
-Fetches a list of orders for the logged-in customer.
+#### `GET /api/cart.php`
+Gets the logged-in user cart.
 
--   **Response:** A JSON array of order objects.
+#### `POST /api/cart.php`
+Adds/updates a cart item.
+
+- **Request Body (JSON):**
+  ```json
+  { "product_id": "PLY-001", "quantity": 10 }
+  ```
+
+#### `DELETE /api/cart.php?product_id=PLY-001`
+Removes one product from cart.
+
+#### `DELETE /api/cart.php`
+Clears the whole cart.
+
+### Checkout & Orders
+
+#### `POST /api/checkout.php`
+Creates an order from cart items and clears the cart.
 
 #### `POST /api/orders.php`
-Creates a new order from the customer's shopping cart.
+Creates a direct order (without cart).
 
--   **Request Body (JSON):**
-    ```json
-    {
-      "items": [
-        { "product_id": "PLY-001", "quantity": 10 },
-        { "product_id": "TIM-001", "quantity": 5 }
-      ]
-    }
-    ```
--   **Response:** A success or failure message.
+- **Request Body (JSON):**
+  ```json
+  {
+    "items": [
+      { "product_id": "PLY-001", "quantity": 10 },
+      { "product_id": "TIM-001", "quantity": 5 }
+    ]
+  }
+  ```
+
+#### `GET /api/orders.php`
+Fetches customer orders.
+
+#### `GET /api/orders.php?id=ORD-...`
+Fetches one order with order items.
+
+### Invoices
 
 #### `GET /api/invoices.php`
-Fetches a list of invoices for the logged-in customer.
+Fetches invoices for the logged-in customer.
 
--   **Response:** A JSON array of invoice objects.
+### Profile
 
 #### `GET /api/customers.php?action=me`
-Fetches the profile information for the logged-in customer and their sub-users.
+Fetches customer profile and linked customer users.
 
--   **Response:** A JSON object with customer details.
+#### `PATCH /api/customers.php?action=update_profile`
+Updates customer profile details.
+
+- **Request Body (JSON):**
+  ```json
+  {
+    "name": "Priya Singh",
+    "phone": "9988776655",
+    "contactPerson": "Priya Singh",
+    "email": "priya.s@buildright.com",
+    "address": "Bangalore"
+  }
+  ```
 
 #### `POST /api/customers.php?action=create_sub_user`
-Allows a primary customer to create a sub-user account.
-
--   **Request Body (form-data):** `name`, `email`, `phone`, `password`.
--   **Response:** A success or failure message.
+Creates sub-user under primary customer account.
 
 ---
 
-### Sales Person App Endpoints
+## Sales Representative App Endpoints
 
-_Requires Sales Person authentication token._
+_Requires Sales Person token._
 
-#### `GET /api/dashboard.php`
-Fetches KPIs for the logged-in salesperson's dashboard.
-
--   **Response:**
-    ```json
-    {
-      "monthly_sales": 50000.00,
-      "new_orders_week": 5,
-      "assigned_customers": 12
-    }
-    ```
+### Customers & Notes
 
 #### `GET /api/customers.php`
-Fetches a list of customers assigned to the logged-in salesperson.
-
--   **Response:** A JSON array of customer objects.
+Lists customers assigned to logged-in sales representative.
 
 #### `GET /api/customers.php?id={customer_id}`
-Fetches details for a specific customer, including their notes.
-
--   **Response:** A JSON object with customer details and an array of notes.
+Gets one assigned customer profile and notes.
 
 #### `POST /api/customers.php?action=add_note`
-Adds a new note to a customer's profile.
+Adds a note for a customer.
 
--   **Request Body (form-data):**
-    -   `customer_id`: The ID of the customer.
-    -   `note`: The text content of the note.
--   **Response:** A success or failure message.
+### Orders
 
 #### `GET /api/orders.php`
-Fetches a list of all orders placed by customers assigned to the salesperson.
+Lists orders from assigned customers.
 
--   **Response:** A JSON array of order objects.
+#### `GET /api/orders.php?scope=mine`
+Lists orders created under the sales representative.
+
+#### `GET /api/orders.php?id=ORD-...`
+Gets one visible order and order items.
+
+### Invoices
+
+#### `GET /api/invoices.php`
+Lists invoices for assigned customers.
+
+#### `GET /api/invoices.php?customer_id={customer_id}`
+Lists invoices for a single assigned customer.
+
+### Products
 
 #### `GET /api/products.php`
-(Same as customer endpoint) Fetches all products, but includes detailed stock levels.
+Lists active products with stock quantity for sales users.
 
--   **Response:**
-    ```json
-    [
-      {
-        "id": "PLY-001",
-        "name": "18mm Gurjan Plywood (8x4)",
-        ...
-        "stock": 150
-      },
-      ...
-    ]
-    ```
+### Profile
+
+#### `PATCH /api/customers.php?action=update_profile`
+Updates logged-in sales profile (`name`, `phone`).
