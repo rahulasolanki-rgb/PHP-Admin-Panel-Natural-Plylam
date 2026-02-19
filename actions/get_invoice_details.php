@@ -26,12 +26,12 @@ $items = $stmt_items->fetchAll();
 
 $company_info = get_company_info($pdo);
 ?>
-<div class="flex items-start justify-between p-4 border-b">
+<div class="flex items-start justify-between p-4 border-b dark:border-gray-700">
     <div>
-        <h3 class="text-lg font-bold text-gray-900">Invoice Details</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Invoice Details</h3>
         <p class="text-sm text-primary font-semibold"><?= htmlspecialchars($invoice['id']) ?></p>
     </div>
-    <button onclick="closeInvoiceDetailModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
+    <button onclick="closeInvoiceDetailModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
 </div>
 
 <div class="p-6 overflow-y-auto" id="invoice-pdf-content">
@@ -39,39 +39,39 @@ $company_info = get_company_info($pdo);
     <div class="flex justify-between items-start">
         <div>
             <h2 class="text-2xl font-bold text-primary"><?= htmlspecialchars($company_info['name']) ?></h2>
-            <p class="text-sm text-gray-600"><?= htmlspecialchars($company_info['address']) ?></p>
+            <p class="text-sm text-gray-600 dark:text-gray-400"><?= htmlspecialchars($company_info['address']) ?></p>
         </div>
         <div class="text-right">
-            <h3 class="text-xl font-semibold">INVOICE</h3>
-            <p class="text-sm">#<?= htmlspecialchars($invoice['id']) ?></p>
+            <h3 class="text-xl font-semibold dark:text-gray-200">INVOICE</h3>
+            <p class="text-sm dark:text-gray-300">#<?= htmlspecialchars($invoice['id']) ?></p>
         </div>
     </div>
     <!-- Customer & Date Info -->
     <div class="mt-8 grid grid-cols-2 gap-4 text-sm">
         <div>
-            <p class="font-bold text-gray-800">Bill To:</p>
-            <p><?= htmlspecialchars($invoice['customerName']) ?></p>
-            <p><?= htmlspecialchars($invoice['customerAddress']) ?></p>
+            <p class="font-bold text-gray-800 dark:text-gray-200">Bill To:</p>
+            <p class="dark:text-gray-300"><?= htmlspecialchars($invoice['customerName']) ?></p>
+            <p class="dark:text-gray-300"><?= htmlspecialchars($invoice['customerAddress']) ?></p>
         </div>
-        <div class="text-right">
-            <p><span class="font-bold">Issue Date:</span> <?= date('d M, Y', strtotime($invoice['issue_date'])) ?></p>
-            <p><span class="font-bold">Due Date:</span> <?= date('d M, Y', strtotime($invoice['due_date'])) ?></p>
+        <div class="text-right dark:text-gray-300">
+            <p><span class="font-bold dark:text-gray-200">Issue Date:</span> <?= date('d M, Y', strtotime($invoice['issue_date'])) ?></p>
+            <p><span class="font-bold dark:text-gray-200">Due Date:</span> <?= date('d M, Y', strtotime($invoice['due_date'])) ?></p>
         </div>
     </div>
     <!-- Items Table -->
     <div class="mt-6">
         <table class="min-w-full">
-             <thead class="bg-gray-50">
+             <thead class="bg-gray-50 dark:bg-gray-700/50">
                 <tr>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Item</th>
+                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Total</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200">
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 <?php foreach($items as $item): ?>
                 <tr>
-                    <td class="px-4 py-3 text-sm"><?= htmlspecialchars($item['productName']) ?> (x<?= $item['quantity'] ?>)</td>
-                    <td class="px-4 py-3 text-sm text-right">₹<?= number_format($item['quantity'] * $item['unitPrice']) ?></td>
+                    <td class="px-4 py-3 text-sm dark:text-gray-300"><?= htmlspecialchars($item['productName']) ?> (x<?= $item['quantity'] ?>)</td>
+                    <td class="px-4 py-3 text-sm text-right dark:text-gray-300">₹<?= number_format($item['quantity'] * $item['unitPrice']) ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -80,17 +80,17 @@ $company_info = get_company_info($pdo);
     <!-- Totals -->
     <div class="mt-6 flex justify-end">
         <div class="w-full max-w-sm space-y-2 text-sm">
-            <div class="flex justify-between"><span class="text-gray-600">Subtotal:</span><span>₹<?= number_format($invoice['sub_total']) ?></span></div>
-            <div class="flex justify-between"><span class="text-gray-600">CGST (9%):</span><span>₹<?= number_format($invoice['cgst']) ?></span></div>
-            <div class="flex justify-between"><span class="text-gray-600">SGST (9%):</span><span>₹<?= number_format($invoice['sgst']) ?></span></div>
-            <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2"><span class="text-gray-900">Grand Total:</span><span class="text-primary">₹<?= number_format($invoice['grand_total']) ?></span></div>
+            <div class="flex justify-between"><span class="text-gray-600 dark:text-gray-400">Subtotal:</span><span class="dark:text-gray-300">₹<?= number_format($invoice['sub_total']) ?></span></div>
+            <div class="flex justify-between"><span class="text-gray-600 dark:text-gray-400">CGST (9%):</span><span class="dark:text-gray-300">₹<?= number_format($invoice['cgst']) ?></span></div>
+            <div class="flex justify-between"><span class="text-gray-600 dark:text-gray-400">SGST (9%):</span><span class="dark:text-gray-300">₹<?= number_format($invoice['sgst']) ?></span></div>
+            <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2 dark:border-gray-700"><span class="text-gray-900 dark:text-gray-100">Grand Total:</span><span class="text-primary">₹<?= number_format($invoice['grand_total']) ?></span></div>
         </div>
     </div>
 </div>
 
-<div class="p-4 bg-gray-50 border-t flex justify-end gap-3">
-    <button onclick="downloadInvoiceAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Download PDF</button>
-    <button id="share-invoice-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden">Share</button>
+<div class="p-4 bg-gray-50 border-t flex justify-end gap-3 dark:bg-gray-800/50 dark:border-gray-700">
+    <button onclick="downloadInvoiceAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Download PDF</button>
+    <button id="share-invoice-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Share</button>
 </div>
 
 <script>

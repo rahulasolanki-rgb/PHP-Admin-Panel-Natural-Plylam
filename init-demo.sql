@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS `timber_db`;
 USE `timber_db`;
 
 -- Drop tables if they exist to start fresh
-DROP TABLE IF EXISTS `activity_logs`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `products`, `customers`, `users`;
+DROP TABLE IF EXISTS `activity_logs`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `products`, `customers`, `users`, `categories`;
 
 -- users: Stores login information for staff and customers.
 CREATE TABLE `users` (
@@ -40,18 +40,25 @@ CREATE TABLE `customers` (
   FOREIGN KEY (`sales_person_id`) REFERENCES `users`(`id`)
 );
 
+-- categories: Stores product categories.
+CREATE TABLE `categories` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `name` VARCHAR(100) NOT NULL UNIQUE
+);
+
 -- products: Stores product catalog information.
 CREATE TABLE `products` (
   `id` VARCHAR(50) PRIMARY KEY,
   `name` VARCHAR(255) NOT NULL,
-  `category` ENUM('Plywood', 'Timber', 'Veneer') NOT NULL,
+  `category_id` INT,
   `stock` INT NOT NULL,
   `price` DECIMAL(10, 2) NOT NULL,
   `status` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
   `priceUnit` VARCHAR(20),
   `gstRate` INT,
   `reorderLevel` INT DEFAULT 10,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`)
 );
 
 -- orders: Stores customer orders.
@@ -170,12 +177,18 @@ INSERT INTO `users` (`name`, `email`, `password`, `phone`, `role`, `status`, `cu
 ('Priya Singh (BuildRight)', 'priya.s@buildright.com', '$2y$10$9G2p1H1gL6mJ5Z9eZ4X.L.jF3n8bN6P/a3yY0z8x7t.R4P0lO3wIe', '9988776655', 'Customer', 'Active', 1),
 ('Mike Ross (Elegant)', 'mike.r@elegant.com', '$2y$10$9G2p1H1gL6mJ5Z9eZ4X.L.jF3n8bN6P/a3yY0z8x7t.R4P0lO3wIe', '9988776644', 'Customer', 'Active', 2);
 
+-- Create Categories
+INSERT INTO `categories` (`id`, `name`) VALUES
+(1, 'Plywood'),
+(2, 'Timber'),
+(3, 'Veneer');
+
 -- Create Products
-INSERT INTO `products` (`id`, `name`, `category`, `stock`, `price`, `status`, `priceUnit`, `gstRate`, `reorderLevel`) VALUES
-('PLY-001', '18mm Gurjan Plywood (8x4)', 'Plywood', 150, 2200.00, 'Active', 'per piece', 18, 20),
-('PLY-002', '12mm Commercial Plywood', 'Plywood', 8, 1400.00, 'Active', 'per piece', 18, 10),
-('TIM-001', 'Teak Wood (CFT)', 'Timber', 50, 4500.00, 'Active', 'per cft', 18, 5),
-('VEN-001', 'Natural Oak Veneer', 'Veneer', 300, 80.00, 'Active', 'per sqft', 12, 50);
+INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `status`, `priceUnit`, `gstRate`, `reorderLevel`) VALUES
+('PLY-001', '18mm Gurjan Plywood (8x4)', 1, 150, 2200.00, 'Active', 'per piece', 18, 20),
+('PLY-002', '12mm Commercial Plywood', 1, 8, 1400.00, 'Active', 'per piece', 18, 10),
+('TIM-001', 'Teak Wood (CFT)', 2, 50, 4500.00, 'Active', 'per cft', 18, 5),
+('VEN-001', 'Natural Oak Veneer', 3, 300, 80.00, 'Active', 'per sqft', 12, 50);
 
 -- Create Orders
 INSERT INTO `orders` (`id`, `customer_id`, `customerName`, `order_date`, `amount`, `status`, `paymentStatus`, `sales_person_id`, `salesPerson`) VALUES

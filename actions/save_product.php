@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     $id = $_POST['id'] ?? null;
     $name = $_POST['name'];
-    $category = $_POST['category'];
+    $category_id = $_POST['category_id'];
     $gstRate = $_POST['gstRate'];
     $price = $_POST['price'];
     $priceUnit = $_POST['priceUnit'];
@@ -22,16 +22,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         if (empty($id)) {
-            // Create: Generate a new ID
-            $new_id = strtoupper(substr($category, 0, 3)) . '-' . rand(100, 999);
-            $sql = "INSERT INTO products (id, name, category, stock, price, status, priceUnit, gstRate, reorderLevel) VALUES (?, ?, ?, ?, ?, 'Active', ?, ?, ?)";
+            // Create: Get category name for ID generation
+            $stmt_cat = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
+            $stmt_cat->execute([$category_id]);
+            $category_name = $stmt_cat->fetchColumn();
+
+            $new_id = strtoupper(substr($category_name, 0, 3)) . '-' . rand(100, 999);
+            $sql = "INSERT INTO products (id, name, category_id, stock, price, status, priceUnit, gstRate, reorderLevel) VALUES (?, ?, ?, ?, ?, 'Active', ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$new_id, $name, $category, $stock, $price, $priceUnit, $gstRate, $reorderLevel]);
+            $stmt->execute([$new_id, $name, $category_id, $stock, $price, $priceUnit, $gstRate, $reorderLevel]);
         } else {
             // Update
-            $sql = "UPDATE products SET name = ?, category = ?, stock = ?, price = ?, priceUnit = ?, gstRate = ?, reorderLevel = ? WHERE id = ?";
+            $sql = "UPDATE products SET name = ?, category_id = ?, stock = ?, price = ?, priceUnit = ?, gstRate = ?, reorderLevel = ? WHERE id = ?";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$name, $category, $stock, $price, $priceUnit, $gstRate, $reorderLevel, $id]);
+            $stmt->execute([$name, $category_id, $stock, $price, $priceUnit, $gstRate, $reorderLevel, $id]);
         }
     } catch (PDOException $e) {
         // Handle error

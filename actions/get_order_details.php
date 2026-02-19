@@ -29,16 +29,16 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
 
 ?>
 <!-- Modal Header -->
-<div class="flex items-start justify-between p-4 border-b">
+<div class="flex items-start justify-between p-4 border-b dark:border-gray-700">
     <div>
-        <h3 class="text-lg font-bold text-gray-900">Order Details</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Order Details</h3>
         <p class="text-sm text-primary font-semibold"><?= htmlspecialchars($order['id']) ?></p>
     </div>
-    <button onclick="closeModal()" class="p-2 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
+    <button onclick="closeModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
 </div>
 <!-- Modal Body -->
 <div class="p-6 overflow-y-auto" id="order-pdf-content">
-    <div class="grid grid-cols-2 gap-4 text-sm">
+    <div class="grid grid-cols-2 gap-4 text-sm dark:text-gray-300">
         <div>
             <p class="font-bold">Customer:</p>
             <p><?= htmlspecialchars($customer['name']) ?></p>
@@ -51,22 +51,22 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
         </div>
     </div>
     <div class="mt-6">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-700/50">
                 <tr>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Price</th>
-                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Item</th>
+                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Qty</th>
+                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Price</th>
+                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Total</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
             <?php foreach($order['items'] as $item): ?>
                 <tr>
-                    <td class="px-4 py-3 text-sm text-gray-800"><?= htmlspecialchars($item['productName']) ?></td>
-                    <td class="px-4 py-3 text-sm text-gray-600 text-right"><?= $item['quantity'] ?></td>
-                    <td class="px-4 py-3 text-sm text-gray-600 text-right">₹<?= number_format($item['unitPrice']) ?></td>
-                    <td class="px-4 py-3 text-sm text-gray-800 font-semibold text-right">₹<?= number_format($item['quantity'] * $item['unitPrice']) ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-200"><?= htmlspecialchars($item['productName']) ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-600 text-right dark:text-gray-400"><?= $item['quantity'] ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-600 text-right dark:text-gray-400">₹<?= number_format($item['unitPrice']) ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-800 font-semibold text-right dark:text-gray-200">₹<?= number_format($item['quantity'] * $item['unitPrice']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -74,12 +74,12 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
     </div>
     <div class="mt-4 flex justify-end">
         <div class="w-full max-w-xs text-right">
-            <p class="text-lg font-bold">Total: ₹<?= number_format($order['amount']) ?></p>
+            <p class="text-lg font-bold dark:text-gray-100">Total: ₹<?= number_format($order['amount']) ?></p>
         </div>
     </div>
 </div>
 <!-- Modal Footer -->
-<div class="p-4 bg-gray-50 border-t flex flex-wrap justify-end gap-3">
+<div class="p-4 bg-gray-50 border-t flex flex-wrap justify-end gap-3 dark:bg-gray-800/50 dark:border-gray-700">
     <?php if ($can_accept): ?>
         <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Accepted" class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg">Accept Order</a>
     <?php endif; ?>
@@ -89,8 +89,8 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
     <?php if ($can_invoice): ?>
         <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Invoiced" onclick="alert('Invoice generated successfully!');" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">Generate Invoice</a>
     <?php endif; ?>
-    <button onclick="downloadOrderAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Download PDF</button>
-    <button id="share-order-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden">Share</button>
+    <button onclick="downloadOrderAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Download PDF</button>
+    <button id="share-order-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Share</button>
 </div>
 
 <script>

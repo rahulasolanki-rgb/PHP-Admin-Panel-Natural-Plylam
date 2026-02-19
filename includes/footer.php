@@ -48,26 +48,29 @@ document.addEventListener('DOMContentLoaded', function () {
         closeNotifications();
     });
 
-    // Theme color picker logic
-    const colorPicker = document.getElementById('theme-color-picker');
-    if (colorPicker) {
-        // Set initial value from localStorage
-        const savedColor = localStorage.getItem('themeColor');
-        if(savedColor) {
-            colorPicker.value = savedColor;
-        }
+    // Light/Dark mode toggle logic
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const lightIcon = document.getElementById('theme-toggle-light-icon');
+    const darkIcon = document.getElementById('theme-toggle-dark-icon');
 
-        colorPicker.addEventListener('input', (event) => {
-            const newColor = event.target.value;
-            localStorage.setItem('themeColor', newColor);
-            
-            // Uses global hexToRgb function from header.php
-            const rgbColor = hexToRgb(newColor);
-            if (rgbColor) {
-                document.documentElement.style.setProperty('--color-primary', rgbColor);
-            }
-        });
+    function applyTheme() {
+        if (document.documentElement.classList.contains('dark')) {
+            lightIcon.classList.remove('hidden');
+            darkIcon.classList.add('hidden');
+        } else {
+            lightIcon.classList.add('hidden');
+            darkIcon.classList.remove('hidden');
+        }
     }
+
+    themeToggleBtn?.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        applyTheme();
+    });
+    
+    // Apply theme on initial load
+    applyTheme();
 });
 </script>
 </body>

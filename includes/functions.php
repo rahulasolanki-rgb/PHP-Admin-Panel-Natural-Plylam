@@ -2,9 +2,9 @@
 
 // --- Permissions ---
 const PERMISSIONS = [
-    'Super Admin' => ['dashboard', 'orders', 'products', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'user-management', 'settings'],
-    'Admin / Owner' => ['dashboard', 'orders', 'products', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'settings'],
-    'Manager' => ['dashboard', 'orders', 'products', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports'],
+    'Super Admin' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'user-management', 'settings'],
+    'Admin / Owner' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'settings'],
+    'Manager' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports'],
     'Sales Person' => ['dashboard', 'orders', 'customers', 'products', 'settings'],
     'Customer' => ['dashboard', 'orders', 'products', 'settings'],
     'Sub-user' => ['dashboard', 'orders', 'products', 'settings'],
@@ -24,6 +24,7 @@ function get_sidebar_nav_items() {
       ['id' => 'dashboard', 'name' => 'Dashboard', 'icon' => 'dashboard', 'colorClass' => 'text-blue-500'],
       ['id' => 'orders', 'name' => 'Orders', 'icon' => 'receipt_long', 'colorClass' => 'text-emerald-500'],
       ['id' => 'products', 'name' => 'Products', 'icon' => 'inventory_2', 'colorClass' => 'text-purple-500'],
+      ['id' => 'categories', 'name' => 'Categories', 'icon' => 'category', 'colorClass' => 'text-teal-500'],
       ['id' => 'inventory', 'name' => 'Inventory', 'icon' => 'warehouse', 'colorClass' => 'text-amber-500'],
       ['id' => 'customers', 'name' => 'Partners', 'icon' => 'groups', 'colorClass' => 'text-orange-500'],
       ['id' => 'sales-persons', 'name' => 'Sales Team', 'icon' => 'badge', 'colorClass' => 'text-cyan-500'],
@@ -161,15 +162,20 @@ function get_customers_with_filter($pdo, $filter = 'all', $search = '') {
 }
 
 function get_all_products($pdo, $search = '') {
-    $sql = "SELECT * FROM products";
+    $sql = "SELECT p.*, c.name as categoryName FROM products p LEFT JOIN categories c ON p.category_id = c.id";
     $params = [];
     if (!empty($search)) {
-        $sql .= " WHERE name LIKE ?";
+        $sql .= " WHERE p.name LIKE ?";
         $params[] = '%' . $search . '%';
     }
-    $sql .= " ORDER BY name ASC";
+    $sql .= " ORDER BY p.name ASC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+function get_all_categories($pdo) {
+    $stmt = $pdo->query("SELECT * FROM categories ORDER BY name ASC");
     return $stmt->fetchAll();
 }
 

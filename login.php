@@ -25,6 +25,7 @@ if (isset($_SESSION['login_error'])) {
   <style>
     :root { --color-primary: 19, 91, 236; }
   </style>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
         theme: {
@@ -39,7 +40,6 @@ if (isset($_SESSION['login_error'])) {
         },
     }
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50 font-display text-gray-900">
 
