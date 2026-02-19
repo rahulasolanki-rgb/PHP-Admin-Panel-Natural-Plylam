@@ -9,28 +9,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const openNotificationsButton = document.getElementById('open-notifications-btn');
 
     function openSidebar() {
-        if (sidebar) sidebar.style.transform = 'translateX(0)';
-        if (backdrop) backdrop.classList.remove('hidden');
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
     }
 
     function closeSidebar() {
-        if (sidebar) sidebar.style.transform = 'translateX(-100%)';
-        if (notificationsPanel && notificationsPanel.classList.contains('hidden')) {
-            if (backdrop) backdrop.classList.add('hidden');
+        sidebar.classList.add('-translate-x-full');
+        if (notificationsPanel.classList.contains('hidden')) {
+            backdrop.classList.add('hidden');
         }
     }
     
     function closeNotifications() {
-        if (notificationsPanel) notificationsPanel.classList.add('hidden');
-        if (sidebar && sidebar.style.transform === 'translateX(-100%)') {
-           if (backdrop) backdrop.classList.add('hidden');
+        notificationsPanel.classList.add('hidden');
+        if (sidebar.classList.contains('-translate-x-full')) {
+            backdrop.classList.add('hidden');
         }
     }
 
     function toggleNotifications() {
         if (notificationsPanel.classList.contains('hidden')) {
             notificationsPanel.classList.remove('hidden');
-            if (backdrop) backdrop.classList.remove('hidden');
+            backdrop.classList.remove('hidden');
         } else {
             closeNotifications();
         }
@@ -55,11 +55,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function applyTheme() {
         if (document.documentElement.classList.contains('dark')) {
-            if(lightIcon) lightIcon.classList.remove('hidden');
-            if(darkIcon) darkIcon.classList.add('hidden');
+            lightIcon.classList.remove('hidden');
+            darkIcon.classList.add('hidden');
         } else {
-            if(lightIcon) lightIcon.classList.add('hidden');
-            if(darkIcon) darkIcon.classList.remove('hidden');
+            lightIcon.classList.add('hidden');
+            darkIcon.classList.remove('hidden');
         }
     }
 
