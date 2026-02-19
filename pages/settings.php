@@ -1,7 +1,11 @@
 <?php
 // Mock data for settings. In a real app, this would be fetched from the database.
 $company_info = get_company_info($pdo);
-$tally_config = ['ip_address' => '192.168.1.100', 'port' => 9000, 'company_name' => 'Natural Plylam (23-24)'];
+$tally_config = [
+    'ip_address' => $company_info['tally_ip'] ?? '192.168.1.100',
+    'port' => $company_info['tally_port'] ?? 9000,
+    'company_name' => $company_info['tally_company'] ?? 'Natural Plylam (23-24)'
+];
 $tally_logs = [['type' => 'Import', 'description' => 'Manual sync triggered.', 'timestamp' => '2024-08-01 10:05:00'], ['type' => 'Error', 'description' => 'Failed to connect.', 'timestamp' => '2024-07-30 11:00:00']];
 
 $message = null;
@@ -34,21 +38,22 @@ if (isset($_SESSION['settings_message'])) {
         <div x-show="activeTab === 'general'" class="mt-6 space-y-6">
             <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Company Information</h3>
-                <form class="mt-4 space-y-4">
+                <form action="<?= BASE_PATH ?>/actions/save_settings.php" method="POST" class="mt-4 space-y-4">
+                    <input type="hidden" name="type" value="general">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Company Name</label>
-                        <input type="text" value="<?= htmlspecialchars($company_info['name']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <input type="text" name="company_name" value="<?= htmlspecialchars($company_info['name']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
-                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">GSTIN</label><input type="text" value="<?= htmlspecialchars($company_info['gstin']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
-                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Phone</label><input type="text" value="<?= htmlspecialchars($company_info['phone']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
+                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">GSTIN</label><input type="text" name="gstin" value="<?= htmlspecialchars($company_info['gstin']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
+                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Phone</label><input type="text" name="phone" value="<?= htmlspecialchars($company_info['phone']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Address</label>
-                        <textarea rows="2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"><?= htmlspecialchars($company_info['address']) ?></textarea>
+                        <textarea name="address" rows="2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"><?= htmlspecialchars($company_info['address']) ?></textarea>
                     </div>
                     <div class="text-right">
-                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save Changes</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition-opacity">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -82,18 +87,19 @@ if (isset($_SESSION['settings_message'])) {
         <div x-show="activeTab === 'tally'" class="mt-6 space-y-6">
              <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Tally Configuration</h3>
-                 <form class="mt-4 space-y-4">
+                 <form action="<?= BASE_PATH ?>/actions/save_settings.php" method="POST" class="mt-4 space-y-4">
+                    <input type="hidden" name="type" value="tally">
                     <div class="grid grid-cols-2 gap-4">
-                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">IP Address</label><input type="text" value="<?= htmlspecialchars($tally_config['ip_address']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
-                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Port</label><input type="text" value="<?= htmlspecialchars($tally_config['port']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
+                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">IP Address</label><input type="text" name="tally_ip" value="<?= htmlspecialchars($tally_config['ip_address']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
+                         <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Port</label><input type="text" name="tally_port" value="<?= htmlspecialchars($tally_config['port']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
                     </div>
                      <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Company Name</label>
-                        <input type="text" value="<?= htmlspecialchars($tally_config['company_name']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <input type="text" name="tally_company" value="<?= htmlspecialchars($tally_config['company_name']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
                     <div class="flex justify-end gap-3">
                         <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">Test Connection</button>
-                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save Config</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition-opacity">Save Config</button>
                     </div>
                  </form>
             </div>

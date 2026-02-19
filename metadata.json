@@ -1,4 +1,5 @@
 {
   "name": "PHP Natural Plylam Admin Panel",
-  "description": "A comprehensive admin dashboard for managing customers, products, stock, and orders for a timber and plywood business. This is a UI demonstration and does not connect to a live backend."
+  "description": "A comprehensive PHP-based administrative dashboard for managing customers, products, stock, and orders for a timber and plywood business, featuring RBAC, inventory tracking, and automated reporting.",
+  "requestFramePermissions": []
 }

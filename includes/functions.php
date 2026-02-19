@@ -82,13 +82,52 @@ function get_order_status_class($status) {
 
 // --- Data Fetching Functions ---
 function get_company_info($pdo) {
-    // In a real app, this would come from a database table. For demo, it's hardcoded.
+    try {
+        // Ensure settings table exists (for demo purposes, we check/create here)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
+            id INT PRIMARY KEY DEFAULT 1,
+            company_name VARCHAR(255),
+            gstin VARCHAR(20),
+            phone VARCHAR(20),
+            address TEXT,
+            logo_url VARCHAR(255),
+            tally_ip VARCHAR(50),
+            tally_port VARCHAR(10),
+            tally_company VARCHAR(255)
+        )");
+        
+        $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1");
+        $settings = $stmt->fetch();
+        
+        if ($settings) {
+            return [
+                'name' => $settings['company_name'],
+                'gstin' => $settings['gstin'],
+                'phone' => $settings['phone'],
+                'address' => $settings['address'],
+                'logoUrl' => $settings['logo_url'],
+                'tally_ip' => $settings['tally_ip'],
+                'tally_port' => $settings['tally_port'],
+                'tally_company' => $settings['tally_company']
+            ];
+        } else {
+            // Seed default data if table is empty
+            $pdo->exec("INSERT INTO settings (id, company_name, gstin, phone, address, tally_ip, tally_port, tally_company) 
+                        VALUES (1, 'Timber Inc.', '29AAAAA0000A1Z5', '9988776655', '123 Industrial Area, Bangalore, 560001', '192.168.1.100', '9000', 'Natural Plylam (23-24)')");
+        }
+    } catch (PDOException $e) {
+        // Fallback if DB is not ready
+    }
+
     return [
         'name' => 'Timber Inc.',
         'gstin' => '29AAAAA0000A1Z5',
         'phone' => '9988776655',
         'address' => '123 Industrial Area, Bangalore, 560001',
-        'logoUrl' => ''
+        'logoUrl' => '',
+        'tally_ip' => '192.168.1.100',
+        'tally_port' => '9000',
+        'tally_company' => 'Natural Plylam (23-24)'
     ];
 }
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Timber Inc. Admin Panel</title>
+  <title>Natural Plylam Admin Panel</title>
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="<?= BASE_PATH ?>/favicon.ico" />
@@ -30,7 +30,7 @@
         theme: {
             extend: {
                 colors: {
-                    "primary": "rgb(var(--color-primary) / <alpha-value>)",
+                    "primary": "#4f46e5",
                     "background-light": "#f6f6f8",
                 },
                 fontFamily: {
