@@ -8,26 +8,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const notificationsPanel = document.getElementById('notifications-panel-container');
     const openNotificationsButton = document.getElementById('open-notifications-btn');
 
-    function openSidebar() {
+    window.openSidebar = function() {
         sidebar.classList.remove('-translate-x-full');
         backdrop.classList.remove('hidden');
     }
 
-    function closeSidebar() {
+    window.closeSidebar = function() {
         sidebar.classList.add('-translate-x-full');
         if (notificationsPanel.classList.contains('hidden')) {
             backdrop.classList.add('hidden');
         }
     }
     
-    function closeNotifications() {
+    window.closeNotifications = function() {
         notificationsPanel.classList.add('hidden');
         if (sidebar.classList.contains('-translate-x-full')) {
             backdrop.classList.add('hidden');
         }
     }
 
-    function toggleNotifications() {
+    window.toggleNotifications = function() {
         if (notificationsPanel.classList.contains('hidden')) {
             notificationsPanel.classList.remove('hidden');
             backdrop.classList.remove('hidden');
@@ -36,16 +36,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
     
-    openSidebarButton?.addEventListener('click', openSidebar);
-    closeSidebarButton?.addEventListener('click', closeSidebar);
+    openSidebarButton?.addEventListener('click', window.openSidebar);
+    closeSidebarButton?.addEventListener('click', window.closeSidebar);
     openNotificationsButton?.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleNotifications();
+        window.toggleNotifications();
     });
     
     backdrop?.addEventListener('click', () => {
-        closeSidebar();
-        closeNotifications();
+        window.closeSidebar();
+        window.closeNotifications();
     });
 
     // Light/Dark mode toggle logic

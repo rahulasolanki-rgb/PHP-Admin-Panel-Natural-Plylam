@@ -49,7 +49,7 @@ $users = get_all_users($pdo);
 </div>
 
 <!-- Add/Edit User Modal -->
-<div id="user-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="user-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md dark:bg-gray-800">
         <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
@@ -92,7 +92,7 @@ $users = get_all_users($pdo);
 </div>
 
 <!-- User Detail Modal -->
-<div id="user-detail-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="user-detail-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div id="user-detail-content" class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
         <!-- Content loaded via AJAX -->
     </div>
@@ -104,6 +104,7 @@ const userDetailModal = document.getElementById('user-detail-modal');
 const userDetailContent = document.getElementById('user-detail-content');
 
 function openUserModal(user = null) {
+    if (window.closeSidebar) window.closeSidebar();
     document.getElementById('user-form').reset();
     if (user) {
         document.getElementById('user-modal-title').textContent = 'Edit User';
@@ -126,6 +127,7 @@ function closeUserModal() {
 }
 
 async function openDetailModal(userId) {
+    if (window.closeSidebar) window.closeSidebar();
     userDetailModal.classList.remove('hidden');
     userDetailModal.classList.add('flex');
     userDetailContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';

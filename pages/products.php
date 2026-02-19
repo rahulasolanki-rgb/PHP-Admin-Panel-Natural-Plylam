@@ -70,7 +70,7 @@ if ($active_category !== 'All') {
 
 
 <!-- Add/Edit Product Modal -->
-<div id="product-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="product-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
         <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="flex flex-col h-full">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
@@ -136,7 +136,7 @@ if ($active_category !== 'All') {
 </div>
 
 <!-- Adjust Stock Modal -->
-<div id="stock-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="stock-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md dark:bg-gray-800">
          <form action="<?= BASE_PATH ?>/actions/adjust_stock.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
@@ -178,6 +178,7 @@ if ($active_category !== 'All') {
     });
 
     function openProductModal(product = null) {
+        if (window.closeSidebar) window.closeSidebar();
         document.getElementById('product-form').reset();
         if (product) {
             document.getElementById('product-modal-title').textContent = 'Edit Product';
@@ -202,6 +203,7 @@ if ($active_category !== 'All') {
     }
     
     function openStockModal(product) {
+        if (window.closeSidebar) window.closeSidebar();
         document.getElementById('stock_product_id').value = product.id;
         document.getElementById('stock_product_name').textContent = product.name;
         document.getElementById('stock_current_value').textContent = product.stock;

@@ -50,7 +50,7 @@ if (isset($_SESSION['category_message'])) {
 </div>
 
 <!-- Add/Edit Category Modal -->
-<div id="category-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="category-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md dark:bg-gray-800">
         <form id="category-form" action="<?= BASE_PATH ?>/actions/save_category.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
@@ -73,7 +73,7 @@ if (isset($_SESSION['category_message'])) {
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div id="delete-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="delete-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm dark:bg-gray-800">
         <form action="<?= BASE_PATH ?>/actions/delete_category.php" method="POST">
             <div class="p-6 text-center">
@@ -95,6 +95,7 @@ const categoryModal = document.getElementById('category-modal');
 const deleteModal = document.getElementById('delete-modal');
 
 function openCategoryModal(category = null) {
+    if (window.closeSidebar) window.closeSidebar();
     document.getElementById('category-form').reset();
     if (category) {
         document.getElementById('category-modal-title').textContent = 'Edit Category';
@@ -113,6 +114,7 @@ function closeCategoryModal() {
 }
 
 function openDeleteModal(category) {
+    if (window.closeSidebar) window.closeSidebar();
     document.getElementById('delete_category_id').value = category.id;
     document.getElementById('delete_category_name').textContent = category.name;
     deleteModal.classList.remove('hidden');

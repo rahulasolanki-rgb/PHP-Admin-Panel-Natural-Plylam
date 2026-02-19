@@ -116,14 +116,14 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
 </div>
 
 <!-- Order Detail Modal -->
-<div id="order-detail-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="order-detail-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div id="order-detail-content" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col dark:bg-gray-800">
         <!-- Content will be loaded here via AJAX -->
     </div>
 </div>
 
 <!-- Create Order Modal -->
-<div id="order-create-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="order-create-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col dark:bg-gray-800">
         <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 class="text-lg font-bold dark:text-gray-100">Create New Order</h3>
@@ -187,6 +187,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     const createModal = document.getElementById('order-create-modal');
 
     async function openDetailModal(orderId) {
+        if (window.closeSidebar) window.closeSidebar();
         detailModal.classList.remove('hidden');
         detailModal.classList.add('flex');
         detailModalContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
@@ -206,6 +207,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     }
 
     function openCreateModal() {
+        if (window.closeSidebar) window.closeSidebar();
         createModal.classList.remove('hidden');
         createModal.classList.add('flex');
         document.getElementById('order-items-container').innerHTML = '';

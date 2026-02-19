@@ -81,7 +81,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
 </div>
 
 <!-- Add/Edit Customer Modal -->
-<div id="customer-edit-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="customer-edit-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
         <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 id="modal-title" class="text-lg font-bold dark:text-gray-100">Add New Partner</h3>
@@ -156,7 +156,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
 </div>
 
 <!-- Customer Detail Modal -->
-<div id="customer-detail-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+<div id="customer-detail-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div id="customer-detail-content" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col dark:bg-gray-800">
         <!-- Content loaded via AJAX -->
     </div>
@@ -184,6 +184,7 @@ searchInput.addEventListener('change', () => {
 });
 
 function openEditModal(customer = null) {
+    if (window.closeSidebar) window.closeSidebar();
     form.reset();
     gstinStatus.textContent = '';
     
@@ -214,6 +215,7 @@ function closeEditModal() {
 }
 
 async function openCustomerDetailModal(customerId) {
+    if (window.closeSidebar) window.closeSidebar();
     detailModal.classList.remove('hidden');
     detailModal.classList.add('flex');
     detailModalContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
