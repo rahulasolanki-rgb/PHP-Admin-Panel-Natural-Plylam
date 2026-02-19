@@ -43,7 +43,7 @@ $unseen_notifications_count = count(array_filter($notifications, fn($n) => !$n['
 include 'includes/header.php';
 ?>
 
-<div class="font-display text-[#111318]">
+<div class="relative min-h-screen">
     <?php include 'includes/sidebar.php'; ?>
 
     <!-- Backdrop -->
@@ -53,7 +53,7 @@ include 'includes/header.php';
         <?php include 'includes/topbar.php'; ?>
 
         <!-- Main content -->
-        <main class="pb-24">
+        <main class="pb-24 lg:pb-8">
             <?php include $page_path; ?>
         </main>
     </div>

@@ -21,7 +21,7 @@ $offset = ($page - 1) * $items_per_page;
 $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
 
 ?>
-<div class="max-w-4xl mx-auto pb-24">
+<div class="max-w-4xl mx-auto pb-24 lg:pb-8">
   <!-- Stats Overview -->
   <div class="flex flex-wrap gap-4 p-4">
     <div class="flex min-w-[158px] flex-1 flex-col gap-2 rounded-xl p-5 border border-gray-200 bg-white shadow-sm">

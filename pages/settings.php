@@ -91,7 +91,7 @@ if (isset($_SESSION['settings_message'])) {
         </div>
 
         <!-- Tally ERP Settings Panel -->
-        <div x-show="activeTab === 'tally'" class="mt-6">
+        <div x-show="activeTab === 'tally'" class="mt-6 space-y-6">
              <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                 <h3 class="text-lg font-bold text-gray-900">Tally Configuration</h3>
                  <form class="mt-4 space-y-4">
@@ -109,7 +109,25 @@ if (isset($_SESSION['settings_message'])) {
                     </div>
                  </form>
             </div>
-            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mt-6">
+
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900">Manual Sync</h3>
+                <p class="mt-1 text-sm text-gray-600">Select the data you want to sync with Tally immediately.</p>
+                <form class="mt-4">
+                    <fieldset class="space-y-3">
+                        <legend class="sr-only">Data to sync</legend>
+                        <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_customers" name="sync_data[]" type="checkbox" value="customers" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"></div><div class="ml-3 text-sm leading-6"><label for="sync_customers" class="font-medium text-gray-900">Customers</label></div></div>
+                        <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_products" name="sync_data[]" type="checkbox" value="products" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"></div><div class="ml-3 text-sm leading-6"><label for="sync_products" class="font-medium text-gray-900">Products</label></div></div>
+                        <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_orders" name="sync_data[]" type="checkbox" value="orders" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"></div><div class="ml-3 text-sm leading-6"><label for="sync_orders" class="font-medium text-gray-900">Orders</label></div></div>
+                        <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_invoices" name="sync_data[]" type="checkbox" value="invoices" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"></div><div class="ml-3 text-sm leading-6"><label for="sync_invoices" class="font-medium text-gray-900">Invoices</label></div></div>
+                    </fieldset>
+                    <div class="mt-6 text-right">
+                        <button type="button" onclick="alert('Syncing selected data...')" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg shadow-sm hover:opacity-90">Sync Selected Data</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                 <h3 class="text-lg font-bold text-gray-900">Sync History</h3>
                 <ul class="mt-4 space-y-3">
                 <?php foreach($tally_logs as $log): ?>
