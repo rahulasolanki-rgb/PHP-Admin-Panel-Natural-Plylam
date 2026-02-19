@@ -13,13 +13,13 @@ if ($active_category !== 'All') {
 }
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="page-container">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+    <div class="page-header">
         <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Manage your product catalog and inventory.</p>
+            <p class="page-subtitle">Manage your product catalog and inventory.</p>
         </div>
-        <button onclick="openProductModal()" title="Add a new product" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+        <button onclick="openProductModal()" title="Add a new product" class="btn btn-primary">
             <span class="material-symbols-outlined">add</span>
             Add New Product
         </button>
@@ -27,14 +27,14 @@ if ($active_category !== 'All') {
 
     <!-- Search -->
     <div class="mb-4">
-        <input id="product-search-input" type="text" placeholder="Search for products..." value="<?= htmlspecialchars($search) ?>" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+        <input id="product-search-input" type="text" placeholder="Search for products..." value="<?= htmlspecialchars($search) ?>" class="form-input">
     </div>
 
     <!-- Category Filters -->
-    <div class="mb-6 overflow-x-auto no-scrollbar pb-2">
-        <div class="flex gap-2">
+    <div class="filter-tabs-container">
+        <div class="filter-tabs no-scrollbar">
         <?php foreach($categories as $category): ?>
-            <a href="<?= BASE_PATH ?>/index.php?page=products&category=<?= urlencode($category) ?>&search=<?= urlencode($search) ?>" class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap <?= $active_category == $category ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600' ?>">
+            <a href="<?= BASE_PATH ?>/index.php?page=products&category=<?= urlencode($category) ?>&search=<?= urlencode($search) ?>" class="filter-tab <?= $active_category == $category ? 'active' : '' ?>">
                 <?= htmlspecialchars($category) ?>
             </a>
         <?php endforeach; ?>
@@ -42,25 +42,25 @@ if ($active_category !== 'All') {
     </div>
 
     <!-- Products Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <div class="products-grid">
         <?php if (empty($filtered_products)): ?>
-            <p class="col-span-full text-center text-gray-500 py-10 dark:text-gray-400">No products found.</p>
+            <p class="empty-grid-message">No products found.</p>
         <?php else: ?>
             <?php foreach($filtered_products as $product): ?>
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-                    <div class="p-4">
-                        <p class="font-bold text-gray-800 truncate dark:text-gray-200"><?= htmlspecialchars($product['name']) ?></p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400"><?= htmlspecialchars($product['id']) ?></p>
-                        <div class="mt-2 flex justify-between items-center">
-                            <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">₹<?= number_format($product['price']) ?></p>
-                            <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $product['stock'] <= $product['reorderLevel'] ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' : 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' ?>">
+                <div class="product-card">
+                    <div class="product-card-body">
+                        <p class="product-name"><?= htmlspecialchars($product['name']) ?></p>
+                        <p class="product-id"><?= htmlspecialchars($product['id']) ?></p>
+                        <div class="product-details">
+                            <p class="product-price">₹<?= number_format($product['price']) ?></p>
+                            <span class="status-pill <?= $product['stock'] <= $product['reorderLevel'] ? 'status-cancelled' : 'status-completed' ?>">
                                 <?= $product['stock'] ?> in stock
                             </span>
                         </div>
                     </div>
-                    <div class="p-2 bg-gray-50 border-t flex justify-end gap-2 dark:bg-gray-700/50 dark:border-gray-700">
-                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
-                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
+                    <div class="product-card-footer">
+                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="btn btn-icon btn-secondary"><span class="material-symbols-outlined">tune</span></button>
+                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="btn btn-icon btn-secondary"><span class="material-symbols-outlined">edit</span></button>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -70,31 +70,31 @@ if ($active_category !== 'All') {
 
 
 <!-- Add/Edit Product Modal -->
-<div id="product-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
-        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="flex flex-col h-full">
-            <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
-                <h3 id="product-modal-title" class="text-lg font-bold dark:text-gray-100">Add New Product</h3>
-                <button type="button" title="Close" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+<div id="product-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 32rem;">
+        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="modal-form">
+            <div class="modal-header">
+                <h3 id="product-modal-title" class="modal-title">Add New Product</h3>
+                <button type="button" title="Close" onclick="closeProductModal()" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="p-6 overflow-y-auto space-y-4">
+            <div class="modal-body form-grid">
                 <input type="hidden" name="id" id="product_id">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Product Name</label>
-                    <input type="text" name="name" id="product_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" name="name" id="product_name" class="form-input" required>
                 </div>
-                 <div class="grid grid-cols-2 gap-4">
+                 <div class="form-group grid-col-2">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                        <select name="category_id" id="product_category" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">Category</label>
+                        <select name="category_id" id="product_category" class="form-select" required>
                             <?php foreach($all_categories as $cat): ?>
                             <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">GST Rate (%)</label>
-                        <select name="gstRate" id="product_gst" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">GST Rate (%)</label>
+                        <select name="gstRate" id="product_gst" class="form-select" required>
                             <option>5</option>
                             <option>12</option>
                             <option>18</option>
@@ -102,69 +102,106 @@ if ($active_category !== 'All') {
                         </select>
                     </div>
                 </div>
-                 <div class="grid grid-cols-2 gap-4">
+                 <div class="form-group grid-col-2">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Price</label>
-                        <input type="number" step="0.01" name="price" id="product_price" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">Price</label>
+                        <input type="number" step="0.01" name="price" id="product_price" class="form-input" required>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Price Unit</label>
-                        <select name="priceUnit" id="product_price_unit" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">Price Unit</label>
+                        <select name="priceUnit" id="product_price_unit" class="form-select" required>
                             <option value="per piece">Per Piece</option>
                             <option value="per sqft">Per Sq.Ft.</option>
                             <option value="per cft">Per C.Ft.</option>
                         </select>
                     </div>
                 </div>
-                 <div class="grid grid-cols-2 gap-4">
+                 <div class="form-group grid-col-2">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Current Stock</label>
-                        <input type="number" name="stock" id="product_stock" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">Current Stock</label>
+                        <input type="number" name="stock" id="product_stock" class="form-input" required>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Reorder Level</label>
-                        <input type="number" name="reorderLevel" id="product_reorder" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <label class="form-label">Reorder Level</label>
+                        <input type="number" name="reorderLevel" id="product_reorder" class="form-input" required>
                     </div>
                 </div>
             </div>
-            <div class="p-4 bg-gray-50 border-t mt-auto flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
-                <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">Cancel</button>
-                <button type="submit" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save Product</button>
+            <div class="modal-footer">
+                <button type="button" onclick="closeProductModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Product</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- Adjust Stock Modal -->
-<div id="stock-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md dark:bg-gray-800">
+<div id="stock-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 28rem;">
          <form action="<?= BASE_PATH ?>/actions/adjust_stock.php" method="POST">
-            <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
-                <h3 class="text-lg font-bold dark:text-gray-100">Adjust Stock</h3>
-                <button type="button" title="Close" onclick="closeStockModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+            <div class="modal-header">
+                <h3 class="modal-title">Adjust Stock</h3>
+                <button type="button" title="Close" onclick="closeStockModal()" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="modal-body form-grid">
                 <input type="hidden" name="product_id" id="stock_product_id">
                 <div>
-                    <p class="font-semibold dark:text-gray-200" id="stock_product_name"></p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Current Stock: <span id="stock_current_value"></span></p>
+                    <p class="font-semibold" id="stock_product_name"></p>
+                    <p class="text-sm text-gray-500">Current Stock: <span id="stock_current_value"></span></p>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adjustment (e.g., 50 or -10)</label>
-                    <input type="number" name="change" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                <div class="form-group">
+                    <label class="form-label">Adjustment (e.g., 50 or -10)</label>
+                    <input type="number" name="change" class="form-input" required>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Reason for Adjustment</label>
-                    <input type="text" name="reason" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                <div class="form-group">
+                    <label class="form-label">Reason for Adjustment</label>
+                    <input type="text" name="reason" class="form-input" required>
                 </div>
             </div>
-            <div class="p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
-                <button type="button" onclick="closeStockModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">Cancel</button>
-                <button type="submit" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Adjust Stock</button>
+            <div class="modal-footer">
+                <button type="button" onclick="closeStockModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Adjust Stock</button>
             </div>
         </form>
     </div>
 </div>
+<style>
+.page-header { display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 640px) { .page-header { flex-direction: row; } .page-header .btn { width: auto; } }
+.page-subtitle { font-size: var(--font-size-sm); color: var(--color-text-light-2); }
+.dark .page-subtitle { color: var(--color-text-dark-2); }
+.mb-4 { margin-bottom: 1rem; }
+.filter-tabs-container { margin-bottom: 1.5rem; }
+
+.products-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 1.5rem; }
+@media (min-width: 640px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 768px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, 1fr); } }
+.empty-grid-message { grid-column: 1 / -1; text-align: center; color: var(--color-text-light-2); padding: 2.5rem 0; }
+.dark .empty-grid-message { color: var(--color-text-dark-2); }
+
+.product-card { background-color: var(--color-bg-light); border-radius: var(--border-radius-xl); border: 1px solid var(--color-border-light); box-shadow: var(--shadow-sm); overflow: hidden; }
+.dark .product-card { background-color: var(--color-bg-dark-2); border-color: var(--color-border-dark); }
+.product-card-body { padding: 1rem; }
+.product-name { font-weight: 700; color: var(--color-text-light-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dark .product-name { color: var(--color-text-dark-1); }
+.product-id { font-size: var(--font-size-sm); color: var(--color-text-light-2); }
+.dark .product-id { color: var(--color-text-dark-2); }
+.product-details { margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+.product-price { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text-light-1); }
+.dark .product-price { color: var(--color-text-dark-1); }
+.product-card-footer { padding: 0.5rem; background-color: var(--color-bg-light-2); border-top: 1px solid var(--color-border-light); display: flex; justify-content: flex-end; gap: 0.5rem; }
+.dark .product-card-footer { background-color: rgba(55,65,81,0.5); border-color: var(--color-border-dark); }
+.product-card-footer .material-symbols-outlined { font-size: 1rem; }
+
+.modal-form { display: flex; flex-direction: column; height: 100%; }
+.form-grid > *:not(:last-child) { margin-bottom: 1rem; }
+.form-group.grid-col-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.font-semibold { font-weight: 600; }
+.text-sm { font-size: var(--font-size-sm); }
+.text-gray-500 { color: var(--color-text-light-2); }
+.dark .text-gray-500 { color: var(--color-text-dark-2); }
+</style>
 
 <script>
     const productModal = document.getElementById('product-modal');
@@ -193,12 +230,10 @@ if ($active_category !== 'All') {
             document.getElementById('product-modal-title').textContent = 'Add New Product';
         }
         productModal.classList.remove('hidden');
-        productModal.classList.add('flex');
     }
     
     function closeProductModal() {
         productModal.classList.add('hidden');
-        productModal.classList.remove('flex');
     }
     
     function openStockModal(product) {
@@ -206,11 +241,9 @@ if ($active_category !== 'All') {
         document.getElementById('stock_product_name').textContent = product.name;
         document.getElementById('stock_current_value').textContent = product.stock;
         stockModal.classList.remove('hidden');
-        stockModal.classList.add('flex');
     }
 
     function closeStockModal() {
         stockModal.classList.add('hidden');
-        stockModal.classList.remove('flex');
     }
 </script>
