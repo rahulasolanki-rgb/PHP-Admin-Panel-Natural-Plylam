@@ -68,7 +68,38 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     </div>
     
     <!-- Orders List -->
-    <div class="bg-white rounded-xl border border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700">
+    <?php if (empty($paginated_orders)): ?>
+    <div class="bg-white rounded-xl border border-gray-200 py-12 text-center text-gray-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400">No orders found.</div>
+    <?php else: ?>
+    <!-- Mobile cards -->
+    <div class="space-y-3 md:hidden">
+        <?php foreach ($paginated_orders as $order): ?>
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Order ID</p>
+                    <p class="text-sm font-semibold text-primary break-all"><?= htmlspecialchars($order['id']) ?></p>
+                </div>
+                <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?= get_order_status_class($order['status']) ?>">
+                    <?= htmlspecialchars($order['status']) ?>
+                </span>
+            </div>
+
+            <div class="mt-3 space-y-1 text-sm">
+                <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Customer:</span> <?= htmlspecialchars($order['customerName']) ?></p>
+                <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Date:</span> <?= date('d M, Y', strtotime($order['order_date'])) ?></p>
+                <p class="text-gray-900 font-semibold dark:text-gray-100"><span class="font-medium">Amount:</span> ₹<?= number_format($order['amount']) ?></p>
+            </div>
+
+            <div class="mt-3">
+                <button onclick="openDetailModal('<?= $order['id'] ?>')" class="text-primary font-medium hover:underline">View</button>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block bg-white rounded-xl border border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-700/50">
                 <tr>
@@ -81,9 +112,6 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
-            <?php if (empty($paginated_orders)): ?>
-                <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">No orders found.</td></tr>
-            <?php else: ?>
                 <?php foreach ($paginated_orders as $order): ?>
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary"><?= htmlspecialchars($order['id']) ?></td>
@@ -100,10 +128,10 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     </td>
                 </tr>
                 <?php endforeach; ?>
-            <?php endif; ?>
             </tbody>
         </table>
     </div>
+    <?php endif; ?>
 
     <!-- Pagination -->
     <?php if ($total_pages > 1): ?>
