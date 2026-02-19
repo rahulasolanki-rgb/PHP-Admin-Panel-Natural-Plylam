@@ -31,7 +31,7 @@ $company_info = get_company_info($pdo);
         <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Invoice Details</h3>
         <p class="text-sm text-primary font-semibold"><?= htmlspecialchars($invoice['id']) ?></p>
     </div>
-    <button onclick="closeInvoiceDetailModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+    <button onclick="closeInvoiceDetailModal()" title="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
 </div>
 
 <div class="p-6 overflow-y-auto" id="invoice-pdf-content">

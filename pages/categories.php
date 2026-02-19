@@ -13,7 +13,7 @@ if (isset($_SESSION['category_message'])) {
         <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Add, edit, or remove product categories.</p>
         </div>
-        <button onclick="openCategoryModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+        <button onclick="openCategoryModal()" title="Add a new category" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
             <span class="material-symbols-outlined">add</span>
             Add New Category
         </button>
@@ -55,7 +55,7 @@ if (isset($_SESSION['category_message'])) {
         <form id="category-form" action="<?= BASE_PATH ?>/actions/save_category.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="category-modal-title" class="text-lg font-bold dark:text-gray-100">Add New Category</h3>
-                <button type="button" onclick="closeCategoryModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+                <button type="button" title="Close" onclick="closeCategoryModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div class="p-6">
                 <input type="hidden" name="id" id="category_id">

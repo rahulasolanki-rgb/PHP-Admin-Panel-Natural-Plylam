@@ -9,7 +9,7 @@
                     Clear All
                 </a>
             <?php endif; ?>
-            <button onclick="document.getElementById('notifications-panel-container').classList.add('hidden'); document.getElementById('backdrop').classList.add('hidden');" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">
+            <button title="Close notifications" onclick="document.getElementById('notifications-panel-container').classList.add('hidden'); document.getElementById('backdrop').classList.add('hidden');" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">
               <span class="material-symbols-outlined">close</span>
             </button>
         </div>

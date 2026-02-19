@@ -21,7 +21,7 @@ $activities = get_user_activity($pdo, $user_id);
 
 <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
     <h3 class="text-lg font-bold dark:text-gray-100">User Details</h3>
-    <button type="button" onclick="closeDetailModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+    <button type="button" title="Close" onclick="closeDetailModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
 </div>
 <div class="p-6 overflow-y-auto">
     <div class="mb-6">

@@ -71,12 +71,12 @@ function get_notification_details($type) {
 
 function get_order_status_class($status) {
     switch ($status) {
-      case 'Dispatched': case 'Completed': return 'bg-blue-100 text-blue-700';
-      case 'Approved': case 'Accepted': return 'bg-purple-100 text-purple-700';
-      case 'Invoiced': return 'bg-indigo-100 text-indigo-700';
-      case 'Created': return 'bg-gray-100 text-gray-600';
-      case 'Cancelled': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-600';
+      case 'Dispatched': case 'Completed': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300';
+      case 'Approved': case 'Accepted': return 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300';
+      case 'Invoiced': return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300';
+      case 'Created': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300';
+      case 'Cancelled': return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300';
+      default: return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300';
     }
 }
 
@@ -95,9 +95,9 @@ function get_company_info($pdo) {
 function get_notifications($pdo) {
     // This is a mocked implementation. A real one would query a notifications table.
     return [
-        ['id' => 1, 'type' => 'new_order', 'message' => 'New order ORD-24004 from Elegant Interiors.', 'timestamp' => '2024-08-02 11:30:00', 'seen' => false, 'link' => 'orders'],
-        ['id' => 2, 'type' => 'low_stock', 'message' => 'Stock for "12mm Commercial Plywood" is low (8 units).', 'timestamp' => '2024-08-02 09:00:00', 'seen' => false, 'link' => 'products'],
-        ['id' => 3, 'type' => 'new_customer', 'message' => 'New customer "Elegant Interiors" requires approval.', 'timestamp' => '2024-08-01 16:45:00', 'seen' => true, 'link' => 'customers'],
+        ['id' => 1, 'type' => 'new_order', 'message' => 'New order ORD-26004 from Elegant Interiors.', 'timestamp' => '2026-08-02 11:30:00', 'seen' => false, 'link' => 'orders'],
+        ['id' => 2, 'type' => 'low_stock', 'message' => 'Stock for "12mm Commercial Plywood" is low (8 units).', 'timestamp' => '2026-08-02 09:00:00', 'seen' => false, 'link' => 'products'],
+        ['id' => 3, 'type' => 'new_customer', 'message' => 'New customer "Elegant Interiors" requires approval.', 'timestamp' => '2026-08-01 16:45:00', 'seen' => true, 'link' => 'customers'],
     ];
 }
 
@@ -126,6 +126,37 @@ function get_recent_orders($pdo, $limit = 5) {
     $stmt = $pdo->prepare("SELECT * FROM orders ORDER BY order_date DESC LIMIT ?");
     $stmt->execute([$limit]);
     return $stmt->fetchAll();
+}
+
+function get_monthly_sales_for_year($pdo, $year) {
+    $stmt = $pdo->prepare("
+        SELECT 
+            MONTH(order_date) as month_num, 
+            SUM(amount) as sales 
+        FROM orders 
+        WHERE YEAR(order_date) = ? AND status = 'Completed'
+        GROUP BY MONTH(order_date)
+        ORDER BY MONTH(order_date)
+    ");
+    $stmt->execute([$year]);
+    $results = $stmt->fetchAll();
+
+    // Initialize all months to 0
+    $months = array_fill(1, 12, 0);
+
+    foreach ($results as $row) {
+        $months[(int)$row['month_num']] = (float)$row['sales'];
+    }
+
+    $sales_data = [];
+    foreach ($months as $month_num => $sales) {
+        $sales_data[] = [
+            'month' => date('M', mktime(0, 0, 0, $month_num, 10)), // 'Jan', 'Feb', etc.
+            'sales' => $sales
+        ];
+    }
+    
+    return $sales_data;
 }
 
 function get_customers_with_filter($pdo, $filter = 'all', $search = '') {

@@ -6,7 +6,7 @@ $current_page_title = get_page_title($page);
   <div class="relative flex items-center justify-between h-16 px-4">
     <!-- Left side -->
     <div class="flex items-center">
-      <button id="open-sidebar-btn" class="p-2 -ml-2 text-gray-600 hover:text-primary lg:hidden dark:text-gray-400">
+      <button id="open-sidebar-btn" title="Open menu" class="p-2 -ml-2 text-gray-600 hover:text-primary lg:hidden dark:text-gray-400">
         <span class="material-symbols-outlined">menu</span>
       </button>
     </div>
@@ -16,11 +16,11 @@ $current_page_title = get_page_title($page);
     
     <!-- Right side -->
     <div class="flex items-center justify-end">
-      <button id="theme-toggle-btn" class="p-2 text-gray-600 rounded-full hover:text-primary dark:text-gray-400 dark:hover:text-primary">
+      <button id="theme-toggle-btn" title="Toggle theme" class="p-2 text-gray-600 rounded-full hover:text-primary dark:text-gray-400 dark:hover:text-primary">
           <span id="theme-toggle-dark-icon" class="material-symbols-outlined hidden">dark_mode</span>
           <span id="theme-toggle-light-icon" class="material-symbols-outlined hidden">light_mode</span>
       </button>
-      <button id="open-notifications-btn" class="relative p-2 text-gray-600 hover:text-primary dark:text-gray-400">
+      <button id="open-notifications-btn" title="View notifications" class="relative p-2 text-gray-600 hover:text-primary dark:text-gray-400">
           <span class="material-symbols-outlined">notifications</span>
           <?php if ($unseen_notifications_count > 0): ?>
             <span class="absolute top-1 right-1 block h-2.5 w-2.5 rounded-full bg-red-500 border-2 border-white"></span>

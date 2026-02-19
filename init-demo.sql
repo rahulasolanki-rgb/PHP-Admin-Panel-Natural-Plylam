@@ -192,24 +192,30 @@ INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `status`,
 
 -- Create Orders
 INSERT INTO `orders` (`id`, `customer_id`, `customerName`, `order_date`, `amount`, `status`, `paymentStatus`, `sales_person_id`, `salesPerson`) VALUES
-('ORD-24001', 1, 'BuildRight Constructions', '2024-07-28 10:00:00', 55000.00, 'Completed', 'Paid', 3, 'Sales Person User'),
-('ORD-24002', 2, 'Elegant Interiors', '2024-07-29 14:30:00', 16000.00, 'Dispatched', 'Credit', 3, 'Sales Person User'),
-('ORD-24003', 1, 'BuildRight Constructions', '2024-08-01 11:00:00', 120000.00, 'Approved', 'Credit', 3, 'Sales Person User'),
-('ORD-24004', 2, 'Elegant Interiors', '2024-08-02 09:15:00', 38000.00, 'Created', 'Credit', 3, 'Sales Person User');
+('ORD-26001', 1, 'BuildRight Constructions', '2026-07-28 10:00:00', 55000.00, 'Completed', 'Paid', 3, 'Sales Person User'),
+('ORD-26002', 2, 'Elegant Interiors', '2026-07-29 14:30:00', 16000.00, 'Dispatched', 'Credit', 3, 'Sales Person User'),
+('ORD-26003', 1, 'BuildRight Constructions', '2026-08-01 11:00:00', 119000.00, 'Approved', 'Credit', 3, 'Sales Person User'),
+('ORD-26004', 2, 'Elegant Interiors', '2026-08-02 09:15:00', 38000.00, 'Created', 'Credit', 3, 'Sales Person User'),
+('ORD-26005', 1, 'BuildRight Constructions', '2026-05-15 10:00:00', 74500.00, 'Completed', 'Paid', 3, 'Sales Person User'),
+('ORD-26006', 2, 'Elegant Interiors', '2026-06-20 14:30:00', 32000.00, 'Completed', 'Paid', 3, 'Sales Person User');
 
 -- Create Order Items
 INSERT INTO `order_items` (`order_id`, `product_id`, `productName`, `quantity`, `unitPrice`) VALUES
-('ORD-24001', 'PLY-001', '18mm Gurjan Plywood (8x4)', 25, 2200.00),
-('ORD-24002', 'VEN-001', 'Natural Oak Veneer', 200, 80.00),
-('ORD-24003', 'PLY-001', '18mm Gurjan Plywood (8x4)', 50, 2200.00),
-('ORD-24003', 'TIM-001', 'Teak Wood (CFT)', 2, 4500.00),
-('ORD-24004', 'PLY-002', '12mm Commercial Plywood', 20, 1400.00),
-('ORD-24004', 'VEN-001', 'Natural Oak Veneer', 125, 80.00);
+('ORD-26001', 'PLY-001', '18mm Gurjan Plywood (8x4)', 25, 2200.00),
+('ORD-26002', 'VEN-001', 'Natural Oak Veneer', 200, 80.00),
+('ORD-26003', 'PLY-001', '18mm Gurjan Plywood (8x4)', 50, 2200.00),
+('ORD-26003', 'TIM-001', 'Teak Wood (CFT)', 2, 4500.00),
+('ORD-26004', 'PLY-002', '12mm Commercial Plywood', 20, 1400.00),
+('ORD-26004', 'VEN-001', 'Natural Oak Veneer', 125, 80.00),
+('ORD-26005', 'TIM-001', 'Teak Wood (CFT)', 15, 4500.00),
+('ORD-26005', 'PLY-002', '12mm Commercial Plywood', 5, 1400.00),
+('ORD-26006', 'VEN-001', 'Natural Oak Veneer', 400, 80.00);
+
 
 -- Create Invoices
 INSERT INTO `invoices` (`id`, `order_id`, `customer_id`, `issue_date`, `due_date`, `sub_total`, `cgst`, `sgst`, `grand_total`, `status`) VALUES
-('INV-24001', 'ORD-24001', 1, '2024-07-28', '2024-08-12', 55000.00, 4950.00, 4950.00, 64900.00, 'Paid'),
-('INV-24002', 'ORD-24002', 2, '2024-07-30', '2024-08-14', 16000.00, 1440.00, 1440.00, 18880.00, 'Due');
+('INV-26001', 'ORD-26001', 1, '2026-07-28', '2026-08-12', 55000.00, 4950.00, 4950.00, 64900.00, 'Paid'),
+('INV-26002', 'ORD-26002', 2, '2026-07-30', '2026-08-14', 16000.00, 1440.00, 1440.00, 18880.00, 'Due');
 
 -- Create Inventory Logs
 INSERT INTO `inventory_logs` (`product_id`, `adjusted_by`, `change`, `new_stock`, `reason`) VALUES
@@ -223,4 +229,4 @@ INSERT INTO `customer_notes` (`customer_id`, `user_id`, `note`) VALUES
 -- Create Activity Logs
 INSERT INTO `activity_logs` (`user_id`, `action`, `description`) VALUES
 (1, 'User Login', 'Admin User logged in from IP 127.0.0.1'),
-(3, 'Order Creation', 'Sales Person User created order ORD-24004');
+(3, 'Order Creation', 'Sales Person User created order ORD-26004');

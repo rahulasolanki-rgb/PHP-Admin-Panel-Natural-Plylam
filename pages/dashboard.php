@@ -2,13 +2,9 @@
 $stats = get_dashboard_stats($pdo);
 $recent_orders = get_recent_orders($pdo);
 
-$sales_data = [
-    ['month' => 'Jan', 'sales' => 65], ['month' => 'Feb', 'sales' => 59],
-    ['month' => 'Mar', 'sales' => 80], ['month' => 'Apr', 'sales' => 81],
-    ['month' => 'May', 'sales' => 56], ['month' => 'Jun', 'sales' => 55],
-    ['month' => 'Jul', 'sales' => 40],
-];
-$max_sales = max(array_column($sales_data, 'sales'));
+// Get sales data for the current demo year (2026)
+$sales_data = get_monthly_sales_for_year($pdo, 2026);
+$max_sales = max(array_column($sales_data, 'sales')) ?: 1;
 
 function get_order_status_class_dashboard($status) {
     switch ($status) {
@@ -16,9 +12,9 @@ function get_order_status_class_dashboard($status) {
       case 'Dispatched': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300';
       case 'Approved': return 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300';
       case 'Accepted': return 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300';
-      case 'Created': return 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+      case 'Created': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300';
       case 'Cancelled': return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300';
-      default: return 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+      default: return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300';
     }
 }
 ?>
@@ -60,7 +56,7 @@ function get_order_status_class_dashboard($status) {
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Sales Chart -->
     <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview</h2>
+      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (2026)</h2>
       <div class="flex items-end h-64 space-x-2 sm:space-x-4">
         <?php foreach($sales_data as $data): ?>
           <div class="flex-1 flex flex-col items-center justify-end">

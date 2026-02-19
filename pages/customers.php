@@ -38,7 +38,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
   <div class="px-4 py-2 space-y-3">
      <div class="flex gap-2">
         <input id="customer-search-input" class="flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-gray-900 focus:outline-0 focus:ring-2 focus:ring-primary border-gray-200 bg-white h-12 placeholder:text-gray-400 px-4 text-base font-normal leading-normal dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Search business or contact..." value="<?= htmlspecialchars($search) ?>" />
-        <button onclick="openEditModal()" class="flex h-12 shrink-0 items-center justify-center gap-x-2 rounded-xl px-4 text-sm font-semibold bg-primary text-white">
+        <button onclick="openEditModal()" title="Add new partner" class="flex h-12 shrink-0 items-center justify-center gap-x-2 rounded-xl px-4 text-sm font-semibold bg-primary text-white">
             <span class="material-symbols-outlined">add</span>
             <span>New</span>
         </button>
@@ -85,7 +85,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
         <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 id="modal-title" class="text-lg font-bold dark:text-gray-100">Add New Partner</h3>
-            <button onclick="closeEditModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300">
+            <button onclick="closeEditModal()" title="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300">
                 <span class="material-symbols-outlined">close</span>
             </button>
         </div>

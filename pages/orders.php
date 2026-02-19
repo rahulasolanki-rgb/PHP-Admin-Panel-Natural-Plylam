@@ -35,7 +35,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
         <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Manage and track all customer orders.</p>
         </div>
-        <button onclick="openCreateModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+        <button onclick="openCreateModal()" title="Create a new order" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
             <span class="material-symbols-outlined">add</span>
             Create New Order
         </button>
@@ -127,7 +127,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col dark:bg-gray-800">
         <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 class="text-lg font-bold dark:text-gray-100">Create New Order</h3>
-            <button onclick="closeCreateModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+            <button onclick="closeCreateModal()" title="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
         </div>
         <div class="p-6 overflow-y-auto">
             <form id="create-order-form" action="<?= BASE_PATH ?>/actions/create_order.php" method="POST" class="space-y-4">

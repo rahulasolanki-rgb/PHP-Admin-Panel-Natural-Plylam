@@ -19,7 +19,7 @@ if ($active_category !== 'All') {
         <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Manage your product catalog and inventory.</p>
         </div>
-        <button onclick="openProductModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+        <button onclick="openProductModal()" title="Add a new product" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
             <span class="material-symbols-outlined">add</span>
             Add New Product
         </button>
@@ -59,8 +59,8 @@ if ($active_category !== 'All') {
                         </div>
                     </div>
                     <div class="p-2 bg-gray-50 border-t flex justify-end gap-2 dark:bg-gray-700/50 dark:border-gray-700">
-                        <button onclick='openStockModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
-                        <button onclick='openProductModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
+                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="p-2 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -75,7 +75,7 @@ if ($active_category !== 'All') {
         <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="flex flex-col h-full">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="product-modal-title" class="text-lg font-bold dark:text-gray-100">Add New Product</h3>
-                <button type="button" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+                <button type="button" title="Close" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4">
                 <input type="hidden" name="id" id="product_id">
@@ -141,7 +141,7 @@ if ($active_category !== 'All') {
          <form action="<?= BASE_PATH ?>/actions/adjust_stock.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 class="text-lg font-bold dark:text-gray-100">Adjust Stock</h3>
-                <button type="button" onclick="closeStockModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+                <button type="button" title="Close" onclick="closeStockModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div class="p-6 space-y-4">
                 <input type="hidden" name="product_id" id="stock_product_id">

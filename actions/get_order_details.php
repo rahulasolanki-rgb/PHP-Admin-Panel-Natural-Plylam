@@ -34,7 +34,7 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
         <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Order Details</h3>
         <p class="text-sm text-primary font-semibold"><?= htmlspecialchars($order['id']) ?></p>
     </div>
-    <button onclick="closeModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+    <button onclick="closeModal()" title="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
 </div>
 <!-- Modal Body -->
 <div class="p-6 overflow-y-auto" id="order-pdf-content">

@@ -1,11 +1,6 @@
 <?php
 // Sales Report Data
-$sales_data = [
-    ['month' => 'Jan', 'sales' => 65], ['month' => 'Feb', 'sales' => 59],
-    ['month' => 'Mar', 'sales' => 80], ['month' => 'Apr', 'sales' => 81],
-    ['month' => 'May', 'sales' => 56], ['month' => 'Jun', 'sales' => 55],
-    ['month' => 'Jul', 'sales' => 40],
-];
+$sales_data = get_monthly_sales_for_year($pdo, 2026);
 $max_sales = max(array_column($sales_data, 'sales')) ?: 1;
 
 // Product Movement Data
@@ -21,7 +16,7 @@ $outstanding = $stmt_out->fetchAll();
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Sales Report -->
     <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview</h2>
+      <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (2026)</h2>
       <div class="flex items-end h-64 space-x-2 sm:space-x-4">
         <?php foreach($sales_data as $data): ?>
           <div class="flex-1 flex flex-col items-center justify-end">

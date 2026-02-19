@@ -7,7 +7,7 @@ $users = get_all_users($pdo);
         <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Manage staff access and roles.</p>
         </div>
-        <button onclick="openUserModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
+        <button onclick="openUserModal()" title="Add a new user" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:opacity-90 transition-opacity">
             <span class="material-symbols-outlined">add</span>
             Add New User
         </button>
@@ -38,7 +38,7 @@ $users = get_all_users($pdo);
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button onclick='openDetailModal(<?= $user['id'] ?>)' class="text-gray-600 hover:text-primary mr-3 dark:text-gray-400">View</button>
+                        <button onclick='openDetailModal(<?= $user['id'] ?>)' class="text-primary hover:underline mr-3">View</button>
                         <button onclick='openUserModal(<?= json_encode($user) ?>)' class="text-primary hover:underline">Edit</button>
                     </td>
                 </tr>
@@ -54,7 +54,7 @@ $users = get_all_users($pdo);
         <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="user-modal-title" class="text-lg font-bold dark:text-gray-100">Add New User</h3>
-                <button type="button" onclick="closeUserModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
+                <button type="button" title="Close" onclick="closeUserModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div class="p-6 space-y-4">
                 <input type="hidden" name="id" id="user_id">
