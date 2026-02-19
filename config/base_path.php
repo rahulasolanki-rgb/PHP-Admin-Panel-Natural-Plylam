@@ -1,10 +1,25 @@
 <?php
 // This script auto-detects the base path of the application.
-// It removes known script entry points from the request URI to find the root.
-// Example: /timber-app/index.php -> /timber-app
-// Example: /index.php -> (empty string)
-$script_path = $_SERVER['SCRIPT_NAME'];
-$base_path = preg_replace('/(index\.php|login\.php|actions\/.*|api\/.*)$/', '', $script_path);
-$base_path = rtrim($base_path, '/');
+// It works from root entry points (index.php/login.php) as well as nested routes
+// like /actions/*.php and /api/*.php.
+
+$script_path = $_SERVER['SCRIPT_NAME'] ?? '';
+$script_path = str_replace('\\', '/', $script_path);
+
+$directory = rtrim(dirname($script_path), '/');
+if ($directory === '.' || $directory === '\\') {
+    $directory = '';
+}
+
+// Requests handled through /actions or /api should still resolve to app root.
+if (preg_match('#/(actions|api)$#', $directory)) {
+    $directory = dirname($directory);
+}
+
+$base_path = rtrim(str_replace('\\', '/', $directory), '/');
+if ($base_path === '.') {
+    $base_path = '';
+}
+
 define('BASE_PATH', $base_path);
 ?>
