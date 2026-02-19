@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <title>Natural Plylam Admin Panel</title>
-  <base href="/" />
+  <base href="<?= BASE_PATH === "" ? '/' : BASE_PATH . '/' ?>" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="<?= BASE_PATH ?>/favicon.ico" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -14,6 +14,29 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Slightly darker input borders for better field visibility. */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+      border-color: #9ca3af !important;
+    }
+
+    .dark input[type="text"],
+    .dark input[type="email"],
+    .dark input[type="password"],
+    .dark input[type="number"],
+    .dark input[type="date"],
+    .dark input[type="search"],
+    .dark select,
+    .dark textarea {
+      border-color: #6b7280 !important;
+    }
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
