@@ -87,6 +87,6 @@ $can_edit = in_array($current_user['role'], ['Manager', 'Super Admin']);
 </div>
 <?php if($can_edit): ?>
 <div class="p-4 bg-gray-50 border-t flex justify-end">
-    <button onclick='openEditModal(<?= json_encode($customer) ?>)' class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Edit Partner</button>
+    <button onclick='openEditModal(<?= json_encode($customer) ?>)' class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Edit Partner</button>
 </div>
 <?php endif; ?>

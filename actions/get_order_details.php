@@ -89,8 +89,8 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
     <?php if ($can_invoice): ?>
         <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Invoiced" onclick="alert('Invoice generated successfully!');" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">Generate Invoice</a>
     <?php endif; ?>
-    <button onclick="downloadOrderAsPdf()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Download PDF</button>
-    <button id="share-order-btn" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg hidden">Share</button>
+    <button onclick="downloadOrderAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Download PDF</button>
+    <button id="share-order-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden">Share</button>
 </div>
 
 <script>

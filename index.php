@@ -49,7 +49,7 @@ include 'includes/header.php';
     <!-- Backdrop -->
     <div id="backdrop" class="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm hidden"></div>
 
-    <div class="transition-all duration-300 ease-in-out" id="main-content">
+    <div class="transition-all duration-300 ease-in-out lg:ml-72" id="main-content">
         <?php include 'includes/topbar.php'; ?>
 
         <!-- Main content -->

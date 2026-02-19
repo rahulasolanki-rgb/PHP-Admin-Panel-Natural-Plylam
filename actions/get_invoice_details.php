@@ -89,8 +89,8 @@ $company_info = get_company_info($pdo);
 </div>
 
 <div class="p-4 bg-gray-50 border-t flex justify-end gap-3">
-    <button onclick="downloadInvoiceAsPdf()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Download PDF</button>
-    <button id="share-invoice-btn" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg hidden">Share</button>
+    <button onclick="downloadInvoiceAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Download PDF</button>
+    <button id="share-invoice-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden">Share</button>
 </div>
 
 <script>

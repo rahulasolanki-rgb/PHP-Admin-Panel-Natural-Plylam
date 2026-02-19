@@ -74,9 +74,9 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
    <!-- Pagination -->
   <?php if ($total_pages > 1): ?>
     <div class="flex items-center justify-between mt-6 px-4">
-        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $page - 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $page - 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
         <span class="text-sm text-gray-700">Page <span class="font-semibold"><?= $page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
-        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $page + 1) ?>" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $page + 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
     </div>
   <?php endif; ?>
 </div>
@@ -150,7 +150,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
             </form>
         </div>
         <div class="p-4 bg-gray-50 border-t rounded-b-xl flex justify-end">
-            <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">Cancel</button>
+            <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">Cancel</button>
             <button type="submit" form="customer-form" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary border border-transparent rounded-lg shadow-sm hover:opacity-90">Save Partner</button>
         </div>
     </div>

@@ -3,7 +3,7 @@
 // Replace with your actual database credentials.
 $db_host = '127.0.0.1'; // or 'localhost'
 $db_name = 'timber_db';
-$db_user = 'root';
+$db_user = 'timber';
 $db_pass = 'password';
 
 /**

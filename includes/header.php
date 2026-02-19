@@ -16,14 +16,15 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
   <script>
+    // Function to convert hex to RGB components, defined globally
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
+    };
+
     // Apply theme color from localStorage immediately to prevent FOUC (Flash of Unstyled Content)
     const savedColor = localStorage.getItem('themeColor');
     if (savedColor) {
-      // Function to convert hex to RGB components
-      const hexToRgb = (hex) => {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
-      };
       const rgbColor = hexToRgb(savedColor);
       if (rgbColor) {
         document.documentElement.style.setProperty('--color-primary', rgbColor);

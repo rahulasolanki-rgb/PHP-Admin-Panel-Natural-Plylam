@@ -85,7 +85,7 @@ $users = get_all_users($pdo);
                 </div>
             </div>
             <div class="p-4 bg-gray-50 border-t flex justify-end">
-                <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Cancel</button>
+                <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Cancel</button>
                 <button type="submit" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save User</button>
             </div>
         </form>

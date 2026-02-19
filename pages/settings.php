@@ -104,7 +104,7 @@ if (isset($_SESSION['settings_message'])) {
                         <input type="text" value="<?= htmlspecialchars($tally_config['company_name']) ?>" class="mt-1 form-input w-full border-gray-300 rounded-lg">
                     </div>
                     <div class="flex justify-end gap-3">
-                        <button type="button" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg">Test Connection</button>
+                        <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">Test Connection</button>
                         <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save Config</button>
                     </div>
                  </form>

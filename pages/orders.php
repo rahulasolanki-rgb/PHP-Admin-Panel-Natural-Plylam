@@ -45,10 +45,10 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     <!-- Filters -->
     <div class="bg-white p-4 rounded-xl border border-gray-200 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <input type="text" name="search" placeholder="Search Order ID or Customer..." value="<?= htmlspecialchars($filters['search']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
-            <input type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
-            <input type="date" name="date_to" value="<?= htmlspecialchars($filters['date_to']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="applyFilters()">
-             <select name="sort" class="form-select w-full border-gray-300 rounded-lg" onchange="applyFilters()">
+            <input type="text" name="search" placeholder="Search Order ID or Customer..." value="<?= htmlspecialchars($filters['search']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="updateAllFilters()">
+            <input type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="updateAllFilters()">
+            <input type="date" name="date_to" value="<?= htmlspecialchars($filters['date_to']) ?>" class="form-input w-full border-gray-300 rounded-lg" onchange="updateAllFilters()">
+             <select name="sort" class="form-select w-full border-gray-300 rounded-lg" onchange="updateAllFilters()">
                 <option value="order_date-desc" <?= ($_GET['sort'] ?? '') == 'order_date-desc' ? 'selected' : '' ?>>Newest First</option>
                 <option value="order_date-asc" <?= ($_GET['sort'] ?? '') == 'order_date-asc' ? 'selected' : '' ?>>Oldest First</option>
                 <option value="amount-desc" <?= ($_GET['sort'] ?? '') == 'amount-desc' ? 'selected' : '' ?>>Amount (High-Low)</option>
@@ -62,7 +62,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
         <div class="border-b border-gray-200">
             <nav class="-mb-px flex space-x-6">
                 <?php foreach($all_statuses as $status): ?>
-                    <a href="#" onclick="filterByStatus('<?= $status ?>')" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm <?= $filters['status'] == $status ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' ?>">
+                    <a href="#" onclick="event.preventDefault(); updateAllFilters({status: '<?= $status ?>'})" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm <?= $filters['status'] == $status ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' ?>">
                         <?= $status ?>
                     </a>
                 <?php endforeach; ?>
@@ -111,9 +111,9 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     <!-- Pagination -->
     <?php if ($total_pages > 1): ?>
     <div class="flex items-center justify-between mt-6">
-        <a href="#" onclick="changePage(<?= max(1, $page - 1) ?>)" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
+        <a href="#" onclick="event.preventDefault(); updateAllFilters({page: <?= max(1, $page - 1) ?>})" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
         <span class="text-sm text-gray-700">Page <span class="font-semibold"><?= $page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
-        <a href="#" onclick="changePage(<?= min($total_pages, $page + 1) ?>)" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
+        <a href="#" onclick="event.preventDefault(); updateAllFilters({page: <?= min($total_pages, $page + 1) ?>})" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
     </div>
     <?php endif; ?>
 </div>
@@ -150,7 +150,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
             </form>
         </div>
         <div class="p-4 bg-gray-50 border-t rounded-b-xl flex justify-end">
-            <button type="button" onclick="closeCreateModal()" class="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">Cancel</button>
+            <button type="button" onclick="closeCreateModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">Cancel</button>
             <button type="submit" form="create-order-form" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary border border-transparent rounded-lg shadow-sm hover:opacity-90">Create Order</button>
         </div>
     </div>
@@ -159,26 +159,28 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
 <script>
     const productsData = <?= json_encode($products) ?>;
 
-    function applyFilters() {
+    function updateAllFilters(options = {}) {
         const url = new URL(window.location);
+        
+        // Read all values from form inputs
         url.searchParams.set('search', document.querySelector('[name=search]').value);
         url.searchParams.set('date_from', document.querySelector('[name=date_from]').value);
         url.searchParams.set('date_to', document.querySelector('[name=date_to]').value);
         url.searchParams.set('sort', document.querySelector('[name=sort]').value);
-        url.searchParams.set('p', '1'); // Reset to page 1
-        window.location.href = url.toString();
-    }
-    
-    function filterByStatus(status) {
-        const url = new URL(window.location);
-        url.searchParams.set('status', status);
-        url.searchParams.set('p', '1');
-        window.location.href = url.toString();
-    }
-    
-    function changePage(page) {
-        const url = new URL(window.location);
-        url.searchParams.set('p', page);
+
+        // Apply new status if provided
+        if (options.status !== undefined) {
+            url.searchParams.set('status', options.status);
+        }
+        
+        // Handle pagination
+        if (options.page !== undefined) {
+            url.searchParams.set('p', options.page);
+        } else {
+            // Reset to page 1 on any filter change (i.e., not a page change)
+            url.searchParams.set('p', '1');
+        }
+
         window.location.href = url.toString();
     }
 
