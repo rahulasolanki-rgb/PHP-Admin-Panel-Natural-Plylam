@@ -1,7 +1,7 @@
 <?php
 $users = get_all_users($pdo);
 ?>
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
         <div>
@@ -49,22 +49,22 @@ $users = get_all_users($pdo);
 </div>
 
 <!-- Add/Edit User Modal -->
-<div id="user-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md dark:bg-gray-800">
+<div id="user-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col dark:bg-gray-800">
         <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="user-modal-title" class="text-lg font-bold dark:text-gray-100">Add New User</h3>
                 <button type="button" title="Close" onclick="closeUserModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" name="id" id="user_id">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label class="block text-sm font-medium dark:text-gray-300">Full Name</label><input type="text" name="name" id="user_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
                     <div><label class="block text-sm font-medium dark:text-gray-300">Phone</label><input type="text" name="phone" id="user_phone" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
                 </div>
                 <div><label class="block text-sm font-medium dark:text-gray-300">Email</label><input type="email" name="email" id="user_email" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
                 <div><label class="block text-sm font-medium dark:text-gray-300">Password (leave blank to keep unchanged)</label><input type="password" name="password" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium dark:text-gray-300">Role</label>
                         <select name="role" id="user_role" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
