@@ -18,17 +18,43 @@ Authenticate customer/sub-user/sales users.
   - `password` (required)
   - `app_role` (optional, e.g. `Customer`, `Sub-user`, `Sales Person`)
 - **Response:**
-  ```json
-  {
-    "success": true,
-    "token": "a1b2c3d4...",
-    "user": {
-      "id": 4,
-      "name": "Priya Singh (BuildRight)",
-      "role": "Customer"
-    }
-  }
-  ```
+  - `token`: access token
+  - `expires_in`: token validity in seconds
+  - `user`: authenticated user profile
+
+### `POST /api/logout.php`
+Revoke current access token.
+
+- **Auth:** Bearer token required.
+
+### `POST /api/token/refresh.php`
+Rotate current access token and return a new one.
+
+- **Auth:** Bearer token required.
+- **Response:**
+  - `token`
+  - `expires_in`
+
+### `GET /api/me.php`
+Return currently authenticated user profile.
+
+- **Auth:** Bearer token required.
+
+### `POST /api/forgot-password.php`
+Generate password reset token.
+
+- **Request Body:** JSON or form-data
+  - `email` (required)
+- **Response:**
+  - Generic success message (always)
+  - `reset_token` + `expires_in` for demo/non-email flow when email exists.
+
+### `POST /api/reset-password.php`
+Reset password using reset token.
+
+- **Request Body:** JSON or form-data
+  - `token` (required)
+  - `new_password` (required, min 8 chars)
 
 ---
 
@@ -39,7 +65,18 @@ _Requires Customer or Sub-user token._
 ### Products
 
 #### `GET /api/products.php`
-Fetches all active products for catalog browsing.
+Fetch active products with pagination, search and filters.
+
+- **Query Params (optional):**
+  - `page` (default `1`)
+  - `per_page` (default `20`, max `100`)
+  - `search` (matches product id/name/category)
+  - `category` (exact category name)
+  - `stock_status` (`in_stock` / `out_of_stock`)
+  - `sort` (`created_at_desc`, `price_asc`, `price_desc`, `name_asc`)
+- **Response:**
+  - `data`: product list
+  - `pagination`: page metadata
 
 ### Cart
 
@@ -79,7 +116,15 @@ Creates a direct order (without cart).
   ```
 
 #### `GET /api/orders.php`
-Fetches customer orders.
+Fetches customer orders with pagination and filters.
+
+- **Query Params (optional):**
+  - `page` (default `1`)
+  - `per_page` (default `20`, max `100`)
+  - `status` (exact order status)
+  - `search` (matches order id/customer name)
+  - `from_date` (`YYYY-MM-DD`)
+  - `to_date` (`YYYY-MM-DD`)
 
 #### `GET /api/orders.php?id=ORD-...`
 Fetches one order with order items.
@@ -97,16 +142,12 @@ Fetches customer profile and linked customer users.
 #### `PATCH /api/customers.php?action=update_profile`
 Updates customer profile details.
 
-- **Request Body (JSON):**
-  ```json
-  {
-    "name": "Priya Singh",
-    "phone": "9988776655",
-    "contactPerson": "Priya Singh",
-    "email": "priya.s@buildright.com",
-    "address": "Bangalore"
-  }
-  ```
+#### `POST /api/customers.php?action=change_password`
+Change password for current customer/sub-user.
+
+- **Request Body:** JSON or form-data
+  - `current_password`
+  - `new_password` (min 8 chars)
 
 #### `POST /api/customers.php?action=create_sub_user`
 Creates sub-user under primary customer account.
@@ -128,6 +169,9 @@ Gets one assigned customer profile and notes.
 #### `POST /api/customers.php?action=add_note`
 Adds a note for a customer.
 
+#### `POST /api/customers.php?action=change_password`
+Change password for current sales representative account.
+
 ### Orders
 
 #### `GET /api/orders.php`
@@ -138,6 +182,9 @@ Lists orders created under the sales representative.
 
 #### `GET /api/orders.php?id=ORD-...`
 Gets one visible order and order items.
+
+#### `GET /api/orders.php` filtering/pagination
+Supports `page`, `per_page`, `status`, `search`, `from_date`, `to_date` and (for sales) `scope`.
 
 ### Invoices
 
@@ -150,9 +197,23 @@ Lists invoices for a single assigned customer.
 ### Products
 
 #### `GET /api/products.php`
-Lists active products with stock quantity for sales users.
+Lists active products with stock quantity for sales users, including pagination/search/filter support.
 
 ### Profile
 
 #### `PATCH /api/customers.php?action=update_profile`
 Updates logged-in sales profile (`name`, `phone`).
+
+---
+
+## Service Health
+
+### `GET /api/health.php`
+Service compatibility and readiness endpoint.
+
+- **Response fields:**
+  - `status`: `ok` or `degraded`
+  - `api_version`
+  - `php_version`
+  - `database`: `up` or `down`
+  - `timestamp` (UTC ISO-8601)

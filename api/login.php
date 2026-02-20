@@ -13,6 +13,7 @@ $payload = json_decode(file_get_contents('php://input'), true);
 $email = $_POST['email'] ?? ($payload['email'] ?? '');
 $password = $_POST['password'] ?? ($payload['password'] ?? '');
 $app_role = $_POST['app_role'] ?? ($payload['app_role'] ?? null);
+$token_ttl_minutes = 60;
 
 if (empty($email) || empty($password)) {
     http_response_code(400);
@@ -41,11 +42,16 @@ try {
     }
 
     $token = bin2hex(random_bytes(32));
-    $stmt_token = $pdo->prepare('INSERT INTO api_tokens (user_id, token) VALUES (?, ?)');
-    $stmt_token->execute([$user['id'], $token]);
+    $stmt_token = $pdo->prepare('INSERT INTO api_tokens (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))');
+    $stmt_token->execute([$user['id'], $token, $token_ttl_minutes]);
 
     unset($user['password']);
-    echo json_encode(['success' => true, 'token' => $token, 'user' => $user]);
+    echo json_encode([
+        'success' => true,
+        'token' => $token,
+        'expires_in' => $token_ttl_minutes * 60,
+        'user' => $user,
+    ]);
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Database error.']);
