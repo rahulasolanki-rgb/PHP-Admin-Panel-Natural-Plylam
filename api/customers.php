@@ -8,58 +8,68 @@ $action = $_GET['action'] ?? null;
 $customer_id = $_GET['id'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    // Sales Person: Get their assigned customers
     if ($user['role'] === 'Sales Person' && !$customer_id) {
-        $stmt = $pdo->prepare("SELECT id, name, contactPerson, phone, email, outstandingBalance FROM customers WHERE sales_person_id = ?");
+        $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance FROM customers WHERE sales_person_id = ?');
         $stmt->execute([$user['id']]);
         echo json_encode($stmt->fetchAll());
-    }
-    // Sales Person: Get a specific customer's details with notes
-    elseif ($user['role'] === 'Sales Person' && $customer_id) {
-        $stmt = $pdo->prepare("SELECT * FROM customers WHERE id = ? AND sales_person_id = ?");
+    } elseif ($user['role'] === 'Sales Person' && $customer_id) {
+        $stmt = $pdo->prepare('SELECT * FROM customers WHERE id = ? AND sales_person_id = ?');
         $stmt->execute([$customer_id, $user['id']]);
         $customer = $stmt->fetch();
-        
-        $stmt_notes = $pdo->prepare("SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY created_at DESC");
+
+        if (!$customer) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Customer not found.']);
+            exit;
+        }
+
+        $stmt_notes = $pdo->prepare('SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY created_at DESC');
         $stmt_notes->execute([$customer_id]);
         $customer['notes'] = $stmt_notes->fetchAll();
-        
+
         echo json_encode($customer);
-    }
-    // Customer: Get their own profile
-    elseif (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $action === 'me') {
-        $stmt = $pdo->prepare("SELECT * FROM customers WHERE id = ?");
+    } elseif (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $action === 'me') {
+        $stmt = $pdo->prepare('SELECT * FROM customers WHERE id = ?');
         $stmt->execute([$user['customer_id']]);
-        echo json_encode($stmt->fetch());
-    }
-    else {
+        $profile = $stmt->fetch();
+
+        $stmt_users = $pdo->prepare("SELECT id, name, email, phone, role, status FROM users WHERE customer_id = ? AND role IN ('Customer', 'Sub-user')");
+        $stmt_users->execute([$user['customer_id']]);
+        $profile['users'] = $stmt_users->fetchAll();
+
+        echo json_encode($profile);
+    } else {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Forbidden or invalid request.']);
     }
-}
-elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add_note') {
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add_note') {
     if ($user['role'] !== 'Sales Person') {
-        http_response_code(403); exit;
+        http_response_code(403);
+        exit;
     }
-    $note_customer_id = $_POST['customer_id'];
-    $note_text = $_POST['note'];
+    $note_customer_id = $_POST['customer_id'] ?? null;
+    $note_text = trim($_POST['note'] ?? '');
 
-    $stmt = $pdo->prepare("INSERT INTO customer_notes (customer_id, user_id, note) VALUES (?, ?, ?)");
+    if (!$note_customer_id || $note_text === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'customer_id and note are required.']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare('INSERT INTO customer_notes (customer_id, user_id, note) VALUES (?, ?, ?)');
     $stmt->execute([$note_customer_id, $user['id'], $note_text]);
     echo json_encode(['success' => true, 'message' => 'Note added.']);
-}
-elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'create_sub_user') {
-    // Only primary customer accounts can create sub-users
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'create_sub_user') {
     if ($user['role'] !== 'Customer') {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Only primary customer accounts can create sub-users.']);
         exit;
     }
-    
+
     $name = $_POST['name'] ?? '';
     $email = $_POST['email'] ?? '';
     $phone = $_POST['phone'] ?? '';
-    $password = $_POST['password'] ?? ''; // Must be hashed in production
+    $password = $_POST['password'] ?? '';
 
     if (empty($name) || empty($email) || empty($password)) {
         http_response_code(400);
@@ -70,10 +80,10 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'create_sub_user') 
     try {
         $sql = "INSERT INTO users (name, email, phone, password, role, status, customer_id) VALUES (?, ?, ?, ?, 'Sub-user', 'Active', ?)";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$name, $email, $phone, $password, $user['customer_id']]);
+        $stmt->execute([$name, $email, $phone, password_hash($password, PASSWORD_DEFAULT), $user['customer_id']]);
         echo json_encode(['success' => true, 'message' => 'Sub-user created successfully.']);
     } catch (PDOException $e) {
-        if ($e->errorInfo[1] == 1062) { // Duplicate entry
+        if ($e->errorInfo[1] == 1062) {
             http_response_code(409);
             echo json_encode(['success' => false, 'message' => 'A user with this email already exists.']);
         } else {
@@ -81,8 +91,37 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'create_sub_user') 
             echo json_encode(['success' => false, 'message' => 'Database error.']);
         }
     }
-}
-else {
-     http_response_code(405);
+} elseif (in_array($_SERVER['REQUEST_METHOD'], ['PUT', 'PATCH'], true) && $action === 'update_profile') {
+    $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+
+    if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
+        $contactPerson = $payload['contactPerson'] ?? null;
+        $phone = $payload['phone'] ?? null;
+        $email = $payload['email'] ?? null;
+        $address = $payload['address'] ?? null;
+
+        $stmt = $pdo->prepare('UPDATE customers SET contactPerson = COALESCE(?, contactPerson), phone = COALESCE(?, phone), email = COALESCE(?, email), address = COALESCE(?, address) WHERE id = ?');
+        $stmt->execute([$contactPerson, $phone, $email, $address, $user['customer_id']]);
+
+        $stmt_user = $pdo->prepare('UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ?');
+        $stmt_user->execute([$payload['name'] ?? null, $phone, $user['id']]);
+
+        echo json_encode(['success' => true, 'message' => 'Profile updated successfully.']);
+        exit;
+    }
+
+    if ($user['role'] === 'Sales Person') {
+        $stmt = $pdo->prepare('UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ?');
+        $stmt->execute([$payload['name'] ?? null, $payload['phone'] ?? null, $user['id']]);
+
+        echo json_encode(['success' => true, 'message' => 'Sales profile updated successfully.']);
+        exit;
+    }
+
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Forbidden']);
+} else {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
 }
 ?>

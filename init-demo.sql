@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS `timber_db`;
 USE `timber_db`;
 
 -- Drop tables if they exist to start fresh
-DROP TABLE IF EXISTS `activity_logs`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `products`, `customers`, `users`, `categories`;
+DROP TABLE IF EXISTS `activity_logs`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `cart_items`, `products`, `customers`, `users`, `categories`;
 
 -- users: Stores login information for staff and customers.
 CREATE TABLE `users` (
@@ -86,6 +86,19 @@ CREATE TABLE `order_items` (
   `unitPrice` DECIMAL(10, 2),
   FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`),
   FOREIGN KEY (`product_id`) REFERENCES `products`(`id`)
+);
+
+-- cart_items: Stores mobile cart lines for customer users.
+CREATE TABLE `cart_items` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT NOT NULL,
+  `product_id` VARCHAR(50) NOT NULL,
+  `quantity` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uniq_user_product` (`user_id`, `product_id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE CASCADE
 );
 
 -- invoices: Stores invoices generated from orders.
