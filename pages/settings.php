@@ -24,18 +24,18 @@ if (isset($_SESSION['settings_message'])) {
     </div>
 
 
-    <div x-data="{ activeTab: 'general' }">
+    <div id="settings-tabs" data-active-tab="general">
         <!-- Tabs -->
         <div class="border-b border-gray-200 dark:border-gray-700">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-                <a href="#" @click.prevent="activeTab = 'general'" :class="{ 'border-primary text-primary': activeTab === 'general', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600': activeTab !== 'general' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">General</a>
-                <a href="#" @click.prevent="activeTab = 'security'" :class="{ 'border-primary text-primary': activeTab === 'security', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600': activeTab !== 'security' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">Security</a>
-                <a href="#" @click.prevent="activeTab = 'tally'" :class="{ 'border-primary text-primary': activeTab === 'tally', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600': activeTab !== 'tally' }" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">Tally ERP</a>
+                <a href="#" data-tab="general" class="settings-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-primary text-primary">General</a>
+                <a href="#" data-tab="security" class="settings-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600">Security</a>
+                <a href="#" data-tab="tally" class="settings-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600">Tally ERP</a>
             </nav>
         </div>
 
         <!-- General Settings Panel -->
-        <div x-show="activeTab === 'general'" class="mt-6 space-y-6">
+        <div data-tab-panel="general" class="mt-6 space-y-6">
             <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Company Information</h3>
                 <form action="<?= BASE_PATH ?>/actions/save_settings.php" method="POST" class="mt-4 space-y-4">
@@ -60,7 +60,7 @@ if (isset($_SESSION['settings_message'])) {
         </div>
 
         <!-- Security Settings Panel -->
-        <div x-show="activeTab === 'security'" class="mt-6">
+        <div data-tab-panel="security" class="mt-6 hidden">
             <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Change Password</h3>
                 <form action="<?= BASE_PATH ?>/actions/change_password.php" method="POST" class="mt-4 space-y-4">
@@ -84,7 +84,7 @@ if (isset($_SESSION['settings_message'])) {
         </div>
 
         <!-- Tally ERP Settings Panel -->
-        <div x-show="activeTab === 'tally'" class="mt-6 space-y-6">
+        <div data-tab-panel="tally" class="mt-6 space-y-6 hidden">
              <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Tally Configuration</h3>
                  <form action="<?= BASE_PATH ?>/actions/save_settings.php" method="POST" class="mt-4 space-y-4">
@@ -138,4 +138,38 @@ if (isset($_SESSION['settings_message'])) {
         </div>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabsContainer = document.getElementById('settings-tabs');
+    if (!tabsContainer) {
+        return;
+    }
+
+    const tabButtons = tabsContainer.querySelectorAll('[data-tab]');
+    const tabPanels = tabsContainer.querySelectorAll('[data-tab-panel]');
+
+    function setActiveTab(tabName) {
+        tabButtons.forEach((button) => {
+            const isActive = button.dataset.tab === tabName;
+            button.classList.toggle('border-primary', isActive);
+            button.classList.toggle('text-primary', isActive);
+            button.classList.toggle('border-transparent', !isActive);
+            button.classList.toggle('text-gray-500', !isActive);
+            button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        tabPanels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.tabPanel !== tabName);
+        });
+    }
+
+    tabButtons.forEach((button) => {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            setActiveTab(button.dataset.tab);
+        });
+    });
+
+    setActiveTab(tabsContainer.dataset.activeTab || 'general');
+});
+</script>
