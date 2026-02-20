@@ -50,13 +50,13 @@ $users = get_all_users($pdo);
 
 <!-- Add/Edit User Modal -->
 <div id="user-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col dark:bg-gray-800">
-        <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col dark:bg-gray-800">
+        <form id="user-form" action="<?= BASE_PATH ?>/actions/save_user.php" method="POST" class="flex h-full min-h-0 flex-col">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="user-modal-title" class="text-lg font-bold dark:text-gray-100">Add New User</h3>
                 <button type="button" title="Close" onclick="closeUserModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="p-6 space-y-4 overflow-y-auto">
+            <div class="flex-1 min-h-0 p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" name="id" id="user_id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label class="block text-sm font-medium dark:text-gray-300">Full Name</label><input type="text" name="name" id="user_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
@@ -83,7 +83,7 @@ $users = get_all_users($pdo);
                     </div>
                 </div>
             </div>
-            <div class="p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
+            <div class="shrink-0 p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
                 <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">Cancel</button>
                 <button type="submit" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save User</button>
             </div>
@@ -110,8 +110,8 @@ function openUserModal(user = null) {
         document.getElementById('user-modal-title').textContent = 'Edit User';
         document.getElementById('user_id').value = user.id;
         document.getElementById('user_name').value = user.name;
-        document.getElementById('user_phone').value = user.phone;
-        document.getElementById('user_email').value = user.email;
+        document.getElementById('user_phone').value = user.phone || '';
+        document.getElementById('user_email').value = user.email || '';
         document.getElementById('user_role').value = user.role;
         document.getElementById('user_status').value = user.status;
     } else {
@@ -119,17 +119,20 @@ function openUserModal(user = null) {
     }
     userModal.classList.remove('hidden');
     userModal.classList.add('flex');
+    document.body.classList.add('overflow-hidden');
 }
 
 function closeUserModal() {
     userModal.classList.add('hidden');
     userModal.classList.remove('flex');
+    document.body.classList.remove('overflow-hidden');
 }
 
 async function openDetailModal(userId) {
     if (window.closeSidebar) window.closeSidebar();
     userDetailModal.classList.remove('hidden');
     userDetailModal.classList.add('flex');
+    document.body.classList.add('overflow-hidden');
     userDetailContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
     
     try {
@@ -144,5 +147,6 @@ async function openDetailModal(userId) {
 function closeDetailModal() {
     userDetailModal.classList.add('hidden');
     userDetailModal.classList.remove('flex');
+    document.body.classList.remove('overflow-hidden');
 }
 </script>
