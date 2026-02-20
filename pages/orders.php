@@ -221,7 +221,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
         detailModalContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
         
         try {
-            const response = await fetch(`<?= BASE_PATH ?>/actions/get_order_details.php?id=${orderId}`);
+            const response = await fetch(`actions/get_order_details.php?id=${orderId}`);
             const html = await response.text();
             detailModalContent.innerHTML = html;
         } catch (e) {

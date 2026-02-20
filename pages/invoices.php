@@ -49,7 +49,7 @@ $invoices = $stmt->fetchAll();
         detailModalContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
         
         try {
-            const response = await fetch(`<?= BASE_PATH ?>/actions/get_invoice_details.php?id=${invoiceId}`);
+            const response = await fetch(`actions/get_invoice_details.php?id=${invoiceId}`);
             const html = await response.text();
             detailModalContent.innerHTML = html;
         } catch (e) {
