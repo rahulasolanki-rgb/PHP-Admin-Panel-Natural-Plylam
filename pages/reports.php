@@ -15,19 +15,6 @@ $outstanding = $stmt_out->fetchAll();
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Sales Report -->
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
-      <div class="flex items-end h-64 space-x-2 sm:space-x-4">
-        <?php foreach($sales_data as $data): ?>
-          <div class="flex-1 flex flex-col items-center justify-end">
-             <div class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;"></div>
-             <span class="text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-    
     <!-- Other Reports Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Product Movement -->
@@ -78,5 +65,18 @@ $outstanding = $stmt_out->fetchAll();
                 </table>
             </div>
         </div>
+    </div>
+
+    <!-- Sales Report -->
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
+      <div class="flex items-end h-64 space-x-2 sm:space-x-4">
+        <?php foreach($sales_data as $data): ?>
+          <div class="flex-1 flex flex-col items-center justify-end">
+             <div class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;"></div>
+             <span class="text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
     </div>
 </div>
