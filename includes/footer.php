@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.toggleNotifications = function() {
         if (notificationsPanel.classList.contains('hidden')) {
             notificationsPanel.classList.remove('hidden');
+            window.closeSidebar();
             backdrop.classList.remove('hidden');
         } else {
             closeNotifications();

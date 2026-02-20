@@ -54,22 +54,6 @@ function get_order_status_class_dashboard($status) {
 
   <!-- Charts and Recent Orders -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Sales Chart -->
-    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
-      <div class="flex items-end h-64 space-x-2 sm:space-x-4">
-        <?php foreach($sales_data as $data): ?>
-          <div class="flex-1 flex flex-col items-center justify-end">
-             <div 
-               class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" 
-               style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;">
-             </div>
-             <span class="text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-
     <!-- Recent Orders -->
     <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
       <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Recent Orders</h2>
@@ -90,5 +74,21 @@ function get_order_status_class_dashboard($status) {
         <?php endforeach; ?>
       </div>
     </div>
+    <!-- Sales Chart -->
+    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
+      <div class="flex items-end h-64 space-x-2 sm:space-x-4">
+        <?php foreach($sales_data as $data): ?>
+          <div class="flex-1 flex flex-col items-center justify-end">
+             <div 
+               class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" 
+               style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;">
+             </div>
+             <span class="text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+
   </div>
 </div>

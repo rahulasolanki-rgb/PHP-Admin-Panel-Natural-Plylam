@@ -1,4 +1,4 @@
-<div class="fixed inset-0 z-30" onclick="document.getElementById('notifications-panel-container').classList.add('hidden'); document.getElementById('backdrop').classList.add('hidden');">
+<div class="fixed inset-0 z-50" onclick="document.getElementById('notifications-panel-container').classList.add('hidden'); document.getElementById('backdrop').classList.add('hidden');">
   <div class="absolute top-4 right-4 w-full max-w-sm bg-white rounded-xl shadow-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700" onclick="event.stopPropagation()">
       <!-- Panel Header -->
       <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">

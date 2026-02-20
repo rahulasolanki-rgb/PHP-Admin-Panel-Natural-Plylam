@@ -83,7 +83,7 @@ $users = get_all_users($pdo);
                     </div>
                 </div>
             </div>
-            <div class="shrink-0 p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
+            <div class="shrink-0 sticky bottom-0 p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
                 <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">Cancel</button>
                 <button type="submit" class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg">Save User</button>
             </div>
@@ -101,6 +101,7 @@ $users = get_all_users($pdo);
 <script>
 const userModal = document.getElementById('user-modal');
 const userDetailModal = document.getElementById('user-detail-modal');
+const basePath = <?= json_encode(BASE_PATH) ?>;
 const userDetailContent = document.getElementById('user-detail-content');
 
 function openUserModal(user = null) {
@@ -136,7 +137,8 @@ async function openDetailModal(userId) {
     userDetailContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
     
     try {
-        const response = await fetch(`actions/get_user_details.php?id=${userId}`);
+        const response = await fetch(`${basePath}/actions/get_user_details.php?id=${userId}`);
+        if (!response.ok) throw new Error('Failed to load user details');
         const html = await response.text();
         userDetailContent.innerHTML = html;
     } catch (e) {
