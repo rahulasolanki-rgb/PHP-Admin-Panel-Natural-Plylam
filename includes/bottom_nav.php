@@ -3,7 +3,7 @@ $bottom_nav_items = get_bottom_nav_items();
 $current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
 ?>
 <!-- Bottom Navigation Bar -->
-<div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t border-gray-200 px-2 py-3 flex justify-around items-start z-20 lg:hidden dark:bg-gray-800/90 dark:border-gray-700">
+<div id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t border-gray-200 px-2 py-3 flex justify-around items-start z-20 lg:hidden dark:bg-gray-800/90 dark:border-gray-700">
   <?php foreach ($bottom_nav_items as $item): ?>
     <?php if (can_access($current_user['role'], $item['id'])): ?>
       <?php

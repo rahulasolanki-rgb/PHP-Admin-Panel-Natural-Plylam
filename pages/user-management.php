@@ -133,7 +133,7 @@ async function openDetailModal(userId) {
     userDetailContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
     
     try {
-        const response = await fetch(`<?= BASE_PATH ?>/actions/get_user_details.php?id=${userId}`);
+        const response = await fetch(`actions/get_user_details.php?id=${userId}`);
         const html = await response.text();
         userDetailContent.innerHTML = html;
     } catch (e) {

@@ -198,6 +198,27 @@ function get_monthly_sales_for_year($pdo, $year) {
     return $sales_data;
 }
 
+function get_sales_overview_year($pdo) {
+    $current_year = (int)date('Y');
+
+    // Prefer current year when there is completed sales data.
+    $stmt_current = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE status = 'Completed' AND YEAR(order_date) = ?");
+    $stmt_current->execute([$current_year]);
+    if ((int)$stmt_current->fetchColumn() > 0) {
+        return $current_year;
+    }
+
+    // Otherwise show the latest year that has completed sales.
+    $latest_completed_year = (int)$pdo->query("SELECT MAX(YEAR(order_date)) FROM orders WHERE status = 'Completed'")->fetchColumn();
+    if ($latest_completed_year > 0) {
+        return $latest_completed_year;
+    }
+
+    // Fallback to latest available order year, then current year.
+    $latest_order_year = (int)$pdo->query("SELECT MAX(YEAR(order_date)) FROM orders")->fetchColumn();
+    return $latest_order_year > 0 ? $latest_order_year : $current_year;
+}
+
 function get_customers_with_filter($pdo, $filter = 'all', $search = '') {
     $sql = "SELECT * FROM customers";
     $where = [];
