@@ -39,29 +39,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             exit;
         }
 
-        $sql = 'SELECT * FROM orders';
+        $where = [];
         $params = [];
 
         if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
-            $sql .= ' WHERE customer_id = ?';
+            $where[] = 'customer_id = ?';
             $params[] = $user['customer_id'];
         } elseif ($user['role'] === 'Sales Person') {
             $scope = $_GET['scope'] ?? 'assigned';
 
             if ($scope === 'mine') {
-                $sql .= ' WHERE sales_person_id = ?';
+                $where[] = 'sales_person_id = ?';
                 $params[] = $user['id'];
             } else {
-                $sql = 'SELECT o.* FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.sales_person_id = ?';
+                $where[] = 'customer_id IN (SELECT id FROM customers WHERE sales_person_id = ?)';
                 $params[] = $user['id'];
             }
         }
 
-        $sql .= ' ORDER BY order_date DESC';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
+        $status = trim($_GET['status'] ?? '');
+        if ($status !== '') {
+            $where[] = 'status = ?';
+            $params[] = $status;
+        }
 
-        echo json_encode($stmt->fetchAll());
+        $from_date = trim($_GET['from_date'] ?? '');
+        if ($from_date !== '') {
+            $where[] = 'DATE(order_date) >= ?';
+            $params[] = $from_date;
+        }
+
+        $to_date = trim($_GET['to_date'] ?? '');
+        if ($to_date !== '') {
+            $where[] = 'DATE(order_date) <= ?';
+            $params[] = $to_date;
+        }
+
+        $search = trim($_GET['search'] ?? '');
+        if ($search !== '') {
+            $where[] = '(id LIKE ? OR customerName LIKE ?)';
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+        }
+
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $per_page = max(1, min(100, (int)($_GET['per_page'] ?? 20)));
+        $offset = ($page - 1) * $per_page;
+
+        $where_sql = count($where) ? ' WHERE ' . implode(' AND ', $where) : '';
+
+        $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders' . $where_sql);
+        $count_stmt->execute($params);
+        $total = (int)$count_stmt->fetchColumn();
+
+        $data_params = $params;
+        $data_params[] = $per_page;
+        $data_params[] = $offset;
+
+        $stmt = $pdo->prepare('SELECT * FROM orders' . $where_sql . ' ORDER BY order_date DESC LIMIT ? OFFSET ?');
+        $stmt->execute($data_params);
+
+        echo json_encode([
+            'success' => true,
+            'data' => $stmt->fetchAll(),
+            'pagination' => [
+                'page' => $page,
+                'per_page' => $per_page,
+                'total' => $total,
+                'total_pages' => (int)ceil($total / $per_page),
+            ],
+        ]);
     } catch (PDOException $e) {
         http_response_code(500);
         echo json_encode(['success' => false, 'message' => 'Failed to fetch orders.']);

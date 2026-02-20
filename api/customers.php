@@ -91,6 +91,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             echo json_encode(['success' => false, 'message' => 'Database error.']);
         }
     }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'change_password') {
+    $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+
+    $current_password = (string)($_POST['current_password'] ?? ($payload['current_password'] ?? ''));
+    $new_password = (string)($_POST['new_password'] ?? ($payload['new_password'] ?? ''));
+
+    if ($current_password === '' || $new_password === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'current_password and new_password are required.']);
+        exit;
+    }
+
+    if (strlen($new_password) < 8) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'New password must be at least 8 characters.']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare('SELECT password FROM users WHERE id = ?');
+    $stmt->execute([$user['id']]);
+    $db_user = $stmt->fetch();
+
+    $valid_password = $db_user && (password_verify($current_password, $db_user['password']) || $current_password === $db_user['password']);
+
+    if (!$valid_password) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Current password is incorrect.']);
+        exit;
+    }
+
+    $update = $pdo->prepare('UPDATE users SET password = ? WHERE id = ?');
+    $update->execute([password_hash($new_password, PASSWORD_DEFAULT), $user['id']]);
+
+    $pdo->prepare('DELETE FROM api_tokens WHERE user_id = ?')->execute([$user['id']]);
+
+    echo json_encode(['success' => true, 'message' => 'Password changed successfully. Please login again.']);
+
 } elseif (in_array($_SERVER['REQUEST_METHOD'], ['PUT', 'PATCH'], true) && $action === 'update_profile') {
     $payload = json_decode(file_get_contents('php://input'), true) ?? [];
 

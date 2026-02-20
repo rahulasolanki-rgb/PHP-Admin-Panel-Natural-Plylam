@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS `timber_db`;
 USE `timber_db`;
 
 -- Drop tables if they exist to start fresh
-DROP TABLE IF EXISTS `activity_logs`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `cart_items`, `products`, `customers`, `users`, `categories`;
+DROP TABLE IF EXISTS `activity_logs`, `password_resets`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `cart_items`, `products`, `customers`, `users`, `categories`;
 
 -- users: Stores login information for staff and customers.
 CREATE TABLE `users` (
@@ -158,6 +158,18 @@ CREATE TABLE `api_tokens` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `expires_at` TIMESTAMP,
     FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
+);
+
+
+
+-- password_resets: Stores one-time password reset tokens.
+CREATE TABLE `password_resets` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT NOT NULL,
+  `token_hash` CHAR(64) NOT NULL UNIQUE,
+  `expires_at` TIMESTAMP NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 );
 
 -- activity_logs: Tracks user actions within the system.
