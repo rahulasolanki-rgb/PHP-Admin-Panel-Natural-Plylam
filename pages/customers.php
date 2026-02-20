@@ -221,7 +221,7 @@ async function openCustomerDetailModal(customerId) {
     detailModalContent.innerHTML = '<div class="p-8 text-center dark:text-gray-300">Loading...</div>';
     
     try {
-        const response = await fetch(`<?= BASE_PATH ?>/actions/get_customer_details.php?id=${customerId}`);
+        const response = await fetch(`actions/get_customer_details.php?id=${customerId}`);
         const html = await response.text();
         detailModalContent.innerHTML = html;
     } catch (e) {
@@ -248,7 +248,7 @@ verifyBtn.addEventListener('click', async () => {
     gstinStatus.textContent = '';
     
     try {
-        const response = await fetch(`<?= BASE_PATH ?>/api/verify_gstin.php?gstin=${gstin}`);
+        const response = await fetch(`api/verify_gstin.php?gstin=${gstin}`);
         if (!response.ok) {
             throw new Error('Verification failed');
         }

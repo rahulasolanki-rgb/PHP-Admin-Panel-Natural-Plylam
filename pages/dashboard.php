@@ -2,8 +2,8 @@
 $stats = get_dashboard_stats($pdo);
 $recent_orders = get_recent_orders($pdo);
 
-// Get sales data for the current demo year (2026)
-$sales_data = get_monthly_sales_for_year($pdo, 2026);
+$sales_year = get_sales_overview_year($pdo);
+$sales_data = get_monthly_sales_for_year($pdo, $sales_year);
 $max_sales = max(array_column($sales_data, 'sales')) ?: 1;
 
 function get_order_status_class_dashboard($status) {
@@ -56,7 +56,7 @@ function get_order_status_class_dashboard($status) {
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Sales Chart -->
     <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (2026)</h2>
+      <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
       <div class="flex items-end h-64 space-x-2 sm:space-x-4">
         <?php foreach($sales_data as $data): ?>
           <div class="flex-1 flex flex-col items-center justify-end">
