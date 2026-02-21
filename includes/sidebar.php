@@ -4,9 +4,9 @@ $current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
 ?>
 <!-- Sidebar -->
 <div id="sidebar"
-  class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col -translate-x-full lg:translate-x-0 dark:bg-gray-800 dark:border-gray-700">
+  class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col -translate-x-full lg:translate-x-0 dark-surface dark:border-slate-700">
   <!-- Sidebar Header -->
-  <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
+  <div class="flex items-center justify-between p-4 border-b dark:border-slate-700">
     <div class="flex items-center gap-3">
       <?php if (!empty($company_info['logoUrl'])): ?>
         <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($company_info['logoUrl']) ?>" alt="Company Logo" class="h-8 w-8 rounded-md object-cover">
@@ -30,7 +30,7 @@ $current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
           $active_class = $is_active ? 'bg-primary/10 text-primary font-bold border-r-4 border-primary dark:bg-primary/20' : 'font-medium';
         ?>
         <a href="<?= BASE_PATH ?>/index.php?page=<?= $item['id'] ?>" title="<?= $item['name'] ?>"
-          class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary cursor-pointer transition-colors dark:text-gray-300 dark:hover:bg-gray-700 <?= $active_class ?>">
+          class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary cursor-pointer transition-colors dark:text-gray-300 dark:hover:bg-slate-700/70 <?= $active_class ?>">
           <span class="material-symbols-outlined mr-4 <?= $item['colorClass'] ?>"><?= $item['icon'] ?></span>
           <span><?= $item['name'] ?></span>
         </a>
@@ -38,7 +38,7 @@ $current_page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
     <?php endforeach; ?>
   </nav>
   <!-- Logout Button -->
-  <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+  <div class="p-4 border-t border-gray-200 dark:border-slate-700">
     <a href="<?= BASE_PATH ?>/actions/logout.php" title="Logout"
       class="flex items-center px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-lg cursor-pointer transition-colors font-medium dark:text-gray-300 dark:hover:bg-red-900/40 dark:hover:text-red-400">
       <span class="material-symbols-outlined mr-3 text-red-500">logout</span>

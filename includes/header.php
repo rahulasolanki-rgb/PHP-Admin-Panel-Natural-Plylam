@@ -11,6 +11,8 @@
   <style>
     :root {
       --color-primary: 79, 70, 229; /* Vibrant Indigo */
+      --color-surface-dark: 17, 24, 39;
+      --color-surface-dark-elevated: 30, 41, 59;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -35,7 +37,29 @@
     .dark input[type="search"],
     .dark select,
     .dark textarea {
-      border-color: #6b7280 !important;
+      border-color: #4b5563 !important;
+      background-color: #111827 !important;
+      color: #e5e7eb !important;
+    }
+
+    .dark input::placeholder,
+    .dark textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .dark body {
+      background-color: rgb(var(--color-surface-dark));
+      color: #e5e7eb;
+    }
+
+    .dark .dark-surface {
+      background-color: rgb(var(--color-surface-dark-elevated)) !important;
+      border-color: #334155 !important;
+    }
+
+    .dark .dark-surface-soft {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
     }
 
     /* Layout guardrails: keep sidebar/top-level shell stable even if responsive utility classes don't apply. */
@@ -100,4 +124,4 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 </head>
-<body class="bg-background-light font-display text-gray-900 antialiased overflow-x-hidden dark:bg-gray-900 dark:text-gray-200">
+<body class="bg-background-light font-display text-gray-900 antialiased overflow-x-hidden dark:bg-gray-950 dark:text-gray-200">
