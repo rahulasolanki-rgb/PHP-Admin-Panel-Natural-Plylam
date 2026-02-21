@@ -48,10 +48,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         $pdo->commit();
+        header('Location: ../index.php?page=orders&created=1&order_id=' . urlencode($order_id));
+        exit;
     } catch (PDOException $e) {
         $pdo->rollBack();
         // Handle error, maybe with session flash message
         error_log($e->getMessage());
+        header('Location: ../index.php?page=orders&created=0');
+        exit;
     }
 }
 

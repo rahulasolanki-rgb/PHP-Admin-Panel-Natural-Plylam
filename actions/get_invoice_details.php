@@ -94,36 +94,51 @@ $company_info = get_company_info($pdo);
 </div>
 
 <script>
+(function () {
     const invoiceId = "<?= htmlspecialchars($invoice['id']) ?>";
-    const shareBtn = document.getElementById('share-invoice-btn');
+    const shareInvoiceBtn = document.getElementById('share-invoice-btn');
 
     async function generateInvoicePdf(outputType = 'save') {
+        if (!window.jspdf || !window.html2canvas) {
+            alert('PDF tools are still loading. Please try again in a moment.');
+            return null;
+        }
+
         const { jsPDF } = window.jspdf;
         const element = document.getElementById('invoice-pdf-content');
         const canvas = await html2canvas(element, { scale: 2 });
         const imgData = canvas.toDataURL('image/png');
-        
+
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        
+
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        
+
         if (outputType === 'save') {
             pdf.save(`Invoice-${invoiceId}.pdf`);
-        } else if (outputType === 'blob') {
+            return null;
+        }
+
+        if (outputType === 'blob') {
             return pdf.output('blob');
         }
+
+        return null;
     }
 
-    async function downloadInvoiceAsPdf() {
+    window.downloadInvoiceAsPdf = async function downloadInvoiceAsPdf() {
         await generateInvoicePdf('save');
-    }
+    };
 
     async function shareInvoice() {
         const pdfBlob = await generateInvoicePdf('blob');
+        if (!pdfBlob) {
+            return;
+        }
+
         const pdfFile = new File([pdfBlob], `Invoice-${invoiceId}.pdf`, { type: 'application/pdf' });
-        
+
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
             await navigator.share({
                 title: `Invoice ${invoiceId}`,
@@ -134,8 +149,9 @@ $company_info = get_company_info($pdo);
         }
     }
 
-    if (navigator.share) {
-        shareBtn.classList.remove('hidden');
-        shareBtn.addEventListener('click', shareInvoice);
+    if (navigator.share && shareInvoiceBtn) {
+        shareInvoiceBtn.classList.remove('hidden');
+        shareInvoiceBtn.addEventListener('click', shareInvoice);
     }
+})();
 </script>

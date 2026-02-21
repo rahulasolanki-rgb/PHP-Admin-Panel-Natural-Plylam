@@ -43,6 +43,20 @@ $invoices = $stmt->fetchAll();
     const detailModal = document.getElementById('invoice-detail-modal');
     const detailModalContent = document.getElementById('invoice-detail-content');
 
+    function executeInlineScripts(container) {
+        const scripts = container.querySelectorAll('script');
+        scripts.forEach((oldScript) => {
+            const newScript = document.createElement('script');
+            if (oldScript.src) {
+                newScript.src = oldScript.src;
+            } else {
+                newScript.textContent = oldScript.textContent;
+            }
+            document.body.appendChild(newScript);
+            oldScript.remove();
+        });
+    }
+
     async function openInvoiceDetailModal(invoiceId) {
         detailModal.classList.remove('hidden');
         detailModal.classList.add('flex');
@@ -52,6 +66,7 @@ $invoices = $stmt->fetchAll();
             const response = await fetch(`actions/get_invoice_details.php?id=${invoiceId}`);
             const html = await response.text();
             detailModalContent.innerHTML = html;
+            executeInlineScripts(detailModalContent);
         } catch (e) {
             detailModalContent.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load invoice details.</div>';
         }
