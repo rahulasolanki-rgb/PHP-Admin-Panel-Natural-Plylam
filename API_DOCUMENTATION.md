@@ -1,6 +1,22 @@
 # Timber & Plywood - Mobile App API Documentation
 
-This document provides details on RESTful API endpoints available for Android customer and sales representative apps.
+This document provides details on RESTful API endpoints available for Android customer and sales representative apps, including **request body examples** and **JSON response shapes** returned by each API.
+
+## Response Conventions
+
+Most endpoints return JSON. Typical success/error envelopes are:
+
+```json
+{ "success": true, "message": "..." }
+```
+
+```json
+{ "success": false, "message": "..." }
+```
+
+Some read/list endpoints return arrays or objects directly (without a `success` wrapper), as noted below.
+
+---
 
 ## Authentication
 
@@ -17,37 +33,108 @@ Authenticate customer/sub-user/sales users.
   - `email` (required)
   - `password` (required)
   - `app_role` (optional, e.g. `Customer`, `Sub-user`, `Sales Person`)
-- **Response:**
-  - `token`: access token
-  - `expires_in`: token validity in seconds
-  - `user`: authenticated user profile
+
+**Example request body**
+```json
+{
+  "email": "customer@example.com",
+  "password": "secret123",
+  "app_role": "Customer"
+}
+```
+
+**Success response (200)**
+```json
+{
+  "success": true,
+  "token": "<64-char-hex-token>",
+  "expires_in": 3600,
+  "user": {
+    "id": 12,
+    "name": "Acme Customer",
+    "email": "customer@example.com",
+    "role": "Customer",
+    "status": "Active",
+    "customer_id": 5
+  }
+}
+```
+
+**Error responses**
+- `400`: `{"success":false,"message":"Email and password are required."}`
+- `401`: `{"success":false,"message":"Invalid credentials."}`
+- `403`: `{"success":false,"message":"This account does not have access to the requested app role."}`
 
 ### `POST /api/logout.php`
 Revoke current access token.
 
 - **Auth:** Bearer token required.
 
+**Success response (200)**
+```json
+{ "success": true, "message": "Logged out successfully." }
+```
+
 ### `POST /api/token/refresh.php`
 Rotate current access token and return a new one.
 
 - **Auth:** Bearer token required.
-- **Response:**
-  - `token`
-  - `expires_in`
+
+**Success response (200)**
+```json
+{
+  "success": true,
+  "token": "<new-64-char-hex-token>",
+  "expires_in": 3600
+}
+```
 
 ### `GET /api/me.php`
 Return currently authenticated user profile.
 
 - **Auth:** Bearer token required.
 
+**Success response (200)**
+```json
+{
+  "success": true,
+  "user": {
+    "id": 12,
+    "name": "Acme Customer",
+    "email": "customer@example.com",
+    "role": "Customer"
+  }
+}
+```
+
 ### `POST /api/forgot-password.php`
 Generate password reset token.
 
 - **Request Body:** JSON or form-data
   - `email` (required)
-- **Response:**
-  - Generic success message (always)
-  - `reset_token` + `expires_in` for demo/non-email flow when email exists.
+
+**Example request body**
+```json
+{ "email": "customer@example.com" }
+```
+
+**Success response when user exists (200)**
+```json
+{
+  "success": true,
+  "message": "If your email is registered, password reset instructions have been generated.",
+  "reset_token": "<raw-reset-token>",
+  "expires_in": 1800
+}
+```
+
+**Success response when user does not exist (200)**
+```json
+{
+  "success": true,
+  "message": "If your email is registered, password reset instructions have been generated."
+}
+```
 
 ### `POST /api/reset-password.php`
 Reset password using reset token.
@@ -55,6 +142,19 @@ Reset password using reset token.
 - **Request Body:** JSON or form-data
   - `token` (required)
   - `new_password` (required, min 8 chars)
+
+**Example request body**
+```json
+{
+  "token": "<raw-reset-token>",
+  "new_password": "newPassword123"
+}
+```
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Password has been reset successfully." }
+```
 
 ---
 
@@ -74,14 +174,50 @@ Fetch active products with pagination, search and filters.
   - `category` (exact category name)
   - `stock_status` (`in_stock` / `out_of_stock`)
   - `sort` (`created_at_desc`, `price_asc`, `price_desc`, `name_asc`)
-- **Response:**
-  - `data`: product list
-  - `pagination`: page metadata
+
+**Success response (200, customer/sub-user)**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "PLY-001",
+      "name": "Marine Plywood",
+      "category": "Plywood",
+      "price": "1500.00",
+      "priceUnit": "sheet",
+      "stock_status": "In Stock"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 120,
+    "total_pages": 6
+  }
+}
+```
 
 ### Cart
 
 #### `GET /api/cart.php`
 Gets the logged-in user cart.
+
+**Success response (200)**
+```json
+{
+  "items": [
+    {
+      "product_id": "PLY-001",
+      "name": "Marine Plywood",
+      "price": "1500.00",
+      "quantity": 10,
+      "line_total": "15000.00"
+    }
+  ],
+  "total": 15000
+}
+```
 
 #### `POST /api/cart.php`
 Adds/updates a cart item.
@@ -91,16 +227,41 @@ Adds/updates a cart item.
   { "product_id": "PLY-001", "quantity": 10 }
   ```
 
+**Success response (200)**
+```json
+{ "success": true, "message": "Cart updated successfully." }
+```
+
 #### `DELETE /api/cart.php?product_id=PLY-001`
 Removes one product from cart.
 
+**Success response (200)**
+```json
+{ "success": true, "message": "Item removed from cart." }
+```
+
 #### `DELETE /api/cart.php`
 Clears the whole cart.
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Cart cleared." }
+```
 
 ### Checkout & Orders
 
 #### `POST /api/checkout.php`
 Creates an order from cart items and clears the cart.
+
+**Success response (201)**
+```json
+{
+  "success": true,
+  "message": "Checkout completed successfully.",
+  "order_id": "ORD-20250101-0001",
+  "amount": 25000
+}
+```
 
 #### `POST /api/orders.php`
 Creates a direct order (without cart).
@@ -115,6 +276,16 @@ Creates a direct order (without cart).
   }
   ```
 
+**Success response (201)**
+```json
+{
+  "success": true,
+  "message": "Order created successfully.",
+  "order_id": "ORD-20250101-0002",
+  "amount": 32500
+}
+```
+
 #### `GET /api/orders.php`
 Fetches customer orders with pagination and filters.
 
@@ -126,21 +297,101 @@ Fetches customer orders with pagination and filters.
   - `from_date` (`YYYY-MM-DD`)
   - `to_date` (`YYYY-MM-DD`)
 
+**Success response (200)**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "ORD-20250101-0002",
+      "customer_id": 5,
+      "customerName": "Acme Pvt Ltd",
+      "status": "Pending",
+      "order_date": "2025-01-01 10:00:00",
+      "grand_total": "32500.00"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
 #### `GET /api/orders.php?id=ORD-...`
 Fetches one order with order items.
+
+**Success response (200)**
+```json
+{
+  "id": "ORD-20250101-0002",
+  "customer_id": 5,
+  "customerName": "Acme Pvt Ltd",
+  "status": "Pending",
+  "items": [
+    { "product_id": "PLY-001", "productName": "Marine Plywood", "quantity": 10, "unitPrice": "1500.00" }
+  ]
+}
+```
 
 ### Invoices
 
 #### `GET /api/invoices.php`
 Fetches invoices for the logged-in customer.
 
+**Success response (200)**
+```json
+[
+  {
+    "id": "INV-0001",
+    "order_id": "ORD-20250101-0002",
+    "issue_date": "2025-01-02",
+    "due_date": "2025-01-30",
+    "grand_total": "32500.00",
+    "status": "Unpaid"
+  }
+]
+```
+
 ### Profile
 
 #### `GET /api/customers.php?action=me`
 Fetches customer profile and linked customer users.
 
+**Success response (200)**
+```json
+{
+  "id": 5,
+  "name": "Acme Pvt Ltd",
+  "contactPerson": "John Doe",
+  "phone": "+91-9000000000",
+  "email": "accounts@acme.com",
+  "users": [
+    { "id": 12, "name": "John Doe", "email": "customer@example.com", "phone": "+91-9000000000", "role": "Customer", "status": "Active" }
+  ]
+}
+```
+
 #### `PATCH /api/customers.php?action=update_profile`
 Updates customer profile details.
+
+- **Request Body (JSON, partial update allowed):**
+```json
+{
+  "name": "John Doe",
+  "contactPerson": "John Doe",
+  "phone": "+91-9000000001",
+  "email": "updated@acme.com",
+  "address": "Mumbai"
+}
+```
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Profile updated successfully." }
+```
 
 #### `POST /api/customers.php?action=change_password`
 Change password for current customer/sub-user.
@@ -149,8 +400,24 @@ Change password for current customer/sub-user.
   - `current_password`
   - `new_password` (min 8 chars)
 
+**Success response (200)**
+```json
+{ "success": true, "message": "Password changed successfully. Please login again." }
+```
+
 #### `POST /api/customers.php?action=create_sub_user`
 Creates sub-user under primary customer account.
+
+- **Request Body:** form-data
+  - `name` (required)
+  - `email` (required)
+  - `phone` (optional)
+  - `password` (required)
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Sub-user created successfully." }
+```
 
 ---
 
@@ -163,14 +430,57 @@ _Requires Sales Person token._
 #### `GET /api/customers.php`
 Lists customers assigned to logged-in sales representative.
 
+**Success response (200)**
+```json
+[
+  {
+    "id": 5,
+    "name": "Acme Pvt Ltd",
+    "contactPerson": "John Doe",
+    "phone": "+91-9000000000",
+    "email": "accounts@acme.com",
+    "outstandingBalance": "10000.00"
+  }
+]
+```
+
 #### `GET /api/customers.php?id={customer_id}`
 Gets one assigned customer profile and notes.
+
+**Success response (200)**
+```json
+{
+  "id": 5,
+  "name": "Acme Pvt Ltd",
+  "contactPerson": "John Doe",
+  "notes": [
+    {
+      "id": 10,
+      "customer_id": 5,
+      "user_id": 21,
+      "note": "Follow-up on payment due",
+      "created_at": "2025-01-05 09:00:00"
+    }
+  ]
+}
+```
 
 #### `POST /api/customers.php?action=add_note`
 Adds a note for a customer.
 
+- **Request Body:** form-data
+  - `customer_id` (required)
+  - `note` (required)
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Note added." }
+```
+
 #### `POST /api/customers.php?action=change_password`
 Change password for current sales representative account.
+
+- **Request Body:** same as customer password change.
 
 ### Orders
 
@@ -186,6 +496,8 @@ Gets one visible order and order items.
 #### `GET /api/orders.php` filtering/pagination
 Supports `page`, `per_page`, `status`, `search`, `from_date`, `to_date` and (for sales) `scope`.
 
+**Response shape:** same as customer order list/detail responses shown above.
+
 ### Invoices
 
 #### `GET /api/invoices.php`
@@ -194,15 +506,63 @@ Lists invoices for assigned customers.
 #### `GET /api/invoices.php?customer_id={customer_id}`
 Lists invoices for a single assigned customer.
 
+**Success response (200)**
+```json
+[
+  {
+    "id": "INV-0001",
+    "order_id": "ORD-20250101-0002",
+    "issue_date": "2025-01-02",
+    "due_date": "2025-01-30",
+    "grand_total": "32500.00",
+    "status": "Unpaid",
+    "customer_name": "Acme Pvt Ltd"
+  }
+]
+```
+
 ### Products
 
 #### `GET /api/products.php`
 Lists active products with stock quantity for sales users, including pagination/search/filter support.
 
+**Success response (200, sales user)**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "PLY-001",
+      "name": "Marine Plywood",
+      "category": "Plywood",
+      "price": "1500.00",
+      "priceUnit": "sheet",
+      "stock": 120
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 120,
+    "total_pages": 6
+  }
+}
+```
+
 ### Profile
 
 #### `PATCH /api/customers.php?action=update_profile`
 Updates logged-in sales profile (`name`, `phone`).
+
+- **Request Body (JSON):**
+```json
+{ "name": "Sales User", "phone": "+91-9999999999" }
+```
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Sales profile updated successfully." }
+```
 
 ---
 
@@ -211,9 +571,26 @@ Updates logged-in sales profile (`name`, `phone`).
 ### `GET /api/health.php`
 Service compatibility and readiness endpoint.
 
-- **Response fields:**
-  - `status`: `ok` or `degraded`
-  - `api_version`
-  - `php_version`
-  - `database`: `up` or `down`
-  - `timestamp` (UTC ISO-8601)
+**Success response (200)**
+```json
+{
+  "success": true,
+  "status": "ok",
+  "api_version": "1.1.0",
+  "php_version": "8.x.x",
+  "database": "up",
+  "timestamp": "2025-01-06T12:00:00+00:00"
+}
+```
+
+**Degraded response (503)**
+```json
+{
+  "success": false,
+  "status": "degraded",
+  "api_version": "1.1.0",
+  "php_version": "8.x.x",
+  "database": "down",
+  "timestamp": "2025-01-06T12:00:00+00:00"
+}
+```
