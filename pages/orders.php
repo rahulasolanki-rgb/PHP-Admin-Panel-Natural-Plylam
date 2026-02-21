@@ -41,6 +41,18 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
         </button>
     </div>
 
+
+    <?php if (isset($_GET['created'])): ?>
+        <?php $is_created = $_GET['created'] === '1'; ?>
+        <div class="mb-4 rounded-lg border px-4 py-3 text-sm <?= $is_created ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200' : 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200' ?>">
+            <?php if ($is_created): ?>
+                Order <?= htmlspecialchars($_GET['order_id'] ?? '') ?> created successfully.
+            <?php else: ?>
+                Failed to create order. Please try again.
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <!-- Filters -->
     <div class="bg-white p-4 rounded-xl border border-gray-200 mb-6 dark:bg-gray-800 dark:border-gray-700">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -214,6 +226,20 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
     const detailModalContent = document.getElementById('order-detail-content');
     const createModal = document.getElementById('order-create-modal');
 
+    function executeInlineScripts(container) {
+        const scripts = container.querySelectorAll('script');
+        scripts.forEach((oldScript) => {
+            const newScript = document.createElement('script');
+            if (oldScript.src) {
+                newScript.src = oldScript.src;
+            } else {
+                newScript.textContent = oldScript.textContent;
+            }
+            document.body.appendChild(newScript);
+            oldScript.remove();
+        });
+    }
+
     async function openDetailModal(orderId) {
         if (window.closeSidebar) window.closeSidebar();
         detailModal.classList.remove('hidden');
@@ -224,6 +250,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
             const response = await fetch(`actions/get_order_details.php?id=${orderId}`);
             const html = await response.text();
             detailModalContent.innerHTML = html;
+            executeInlineScripts(detailModalContent);
         } catch (e) {
             detailModalContent.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load order details.</div>';
         }
