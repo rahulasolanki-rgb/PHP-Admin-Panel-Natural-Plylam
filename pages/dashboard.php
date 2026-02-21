@@ -9,7 +9,7 @@ $max_sales = max(array_column($sales_data, 'sales')) ?: 1;
 function get_order_status_class_dashboard($status) {
     switch ($status) {
       case 'Completed': return 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300';
-      case 'Dispatched': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300';
+      case 'Dispatched': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300';
       case 'Approved': return 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300';
       case 'Accepted': return 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300';
       case 'Created': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300';
@@ -22,29 +22,29 @@ function get_order_status_class_dashboard($status) {
 <div class="p-2 sm:p-4">
   <!-- Stats Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
-      <div class="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center"><span class="material-symbols-outlined text-blue-500">trending_up</span></div>
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark-surface dark:border-slate-700">
+      <div class="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><span class="material-symbols-outlined text-blue-500">trending_up</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sales</p>
         <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">₹<?= number_format($stats['totalSales']) ?></p>
       </div>
     </div>
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
-      <div class="h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center"><span class="material-symbols-outlined text-emerald-500">add_shopping_cart</span></div>
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark-surface dark:border-slate-700">
+      <div class="h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"><span class="material-symbols-outlined text-emerald-500">add_shopping_cart</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500 dark:text-gray-400">New Orders</p>
         <p class="text-2xl font-bold text-gray-900 dark:text-gray-100"><?= $stats['newOrders'] ?></p>
       </div>
     </div>
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
-      <div class="h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center"><span class="material-symbols-outlined text-amber-500">inventory_2</span></div>
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark-surface dark:border-slate-700">
+      <div class="h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center"><span class="material-symbols-outlined text-amber-500">inventory_2</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Low Stock</p>
         <p class="text-2xl font-bold text-gray-900 dark:text-gray-100"><?= $stats['lowStockItems'] ?></p>
       </div>
     </div>
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
-      <div class="h-12 w-12 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center"><span class="material-symbols-outlined text-indigo-500">pending_actions</span></div>
+    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 dark-surface dark:border-slate-700">
+      <div class="h-12 w-12 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center"><span class="material-symbols-outlined text-indigo-500">pending_actions</span></div>
       <div>
         <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Approvals</p>
         <p class="text-2xl font-bold text-gray-900 dark:text-gray-100"><?= $stats['pendingApprovals'] ?></p>
@@ -55,7 +55,7 @@ function get_order_status_class_dashboard($status) {
   <!-- Charts and Recent Orders -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Recent Orders -->
-    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark-surface dark:border-slate-700">
       <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Recent Orders</h2>
       <div class="space-y-4">
         <?php foreach($recent_orders as $order): ?>
@@ -75,7 +75,7 @@ function get_order_status_class_dashboard($status) {
       </div>
     </div>
     <!-- Sales Chart -->
-    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+    <div class="lg:col-span-3 bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark-surface dark:border-slate-700">
       <h2 class="text-lg font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
       <div class="flex items-end h-64 space-x-2 sm:space-x-4">
         <?php foreach($sales_data as $data): ?>
