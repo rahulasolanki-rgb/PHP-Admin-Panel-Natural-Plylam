@@ -47,6 +47,7 @@ if ($active_category !== 'All') {
             <p class="col-span-full text-center text-gray-500 py-10 dark:text-gray-400">No products found.</p>
         <?php else: ?>
             <?php foreach($filtered_products as $product): ?>
+                <?php $product_json = htmlspecialchars(json_encode($product, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8'); ?>
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-gray-800 dark:border-gray-700">
                     <?php if (!empty($product['primary_image_path'])): ?>
                         <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($product['primary_image_path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>" class="w-full h-36 object-cover">
@@ -64,8 +65,8 @@ if ($active_category !== 'All') {
                         </div>
                     </div>
                     <div class="p-2 bg-gray-50 border-t flex justify-end gap-2 dark:bg-gray-700/50 dark:border-gray-700">
-                        <button type="button" title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
-                        <button type="button" title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button type="button" title="Adjust stock" data-product='<?= $product_json ?>' onclick="openStockModal(JSON.parse(this.dataset.product))" class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
+                        <button type="button" title="Edit product" data-product='<?= $product_json ?>' onclick="openProductModal(JSON.parse(this.dataset.product))" class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
                     </div>
                 </div>
             <?php endforeach; ?>
