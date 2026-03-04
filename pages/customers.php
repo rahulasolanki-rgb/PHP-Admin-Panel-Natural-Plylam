@@ -147,10 +147,10 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
                     <div>
                         <label for="pricing_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Pricing Type</label>
                         <select name="pricing_type" id="pricing_type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            <option value="1">Rate 1</option>
-                            <option value="2">Rate 2</option>
-                            <option value="3">Rate 3</option>
-                            <option value="4">Rate 4</option>
+                            <option value="1"><?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?></option>
+                            <option value="2"><?= htmlspecialchars(get_pricing_type_label(2, $pdo)) ?></option>
+                            <option value="3"><?= htmlspecialchars(get_pricing_type_label(3, $pdo)) ?></option>
+                            <option value="4"><?= htmlspecialchars(get_pricing_type_label(4, $pdo)) ?></option>
                         </select>
                     </div>
                     <div>

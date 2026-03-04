@@ -18,7 +18,7 @@ $invoices = $stmt->fetchAll();
                 <div>
                     <p class="font-bold text-primary"><?= htmlspecialchars($invoice['id']) ?></p>
                     <p class="text-sm text-gray-700 dark:text-gray-300"><?= htmlspecialchars($invoice['customerName']) ?></p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Rate <?= (int)($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400"><?= get_pricing_type_label($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
                 </div>
                 <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $status_color ?>"><?= htmlspecialchars($invoice['status']) ?></span>
             </div>

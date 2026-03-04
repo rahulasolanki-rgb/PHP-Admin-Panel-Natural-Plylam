@@ -48,6 +48,11 @@ if ($active_category !== 'All') {
         <?php else: ?>
             <?php foreach($filtered_products as $product): ?>
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+                    <?php if (!empty($product['primary_image_path'])): ?>
+                        <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($product['primary_image_path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>" class="w-full h-36 object-cover">
+                    <?php else: ?>
+                        <div class="w-full h-36 bg-gray-100 dark:bg-gray-700"></div>
+                    <?php endif; ?>
                     <div class="p-4">
                         <p class="font-bold text-gray-800 truncate dark:text-gray-200"><?= htmlspecialchars($product['name']) ?></p>
                         <p class="text-sm text-gray-500 dark:text-gray-400"><?= htmlspecialchars($product['id']) ?></p>
@@ -72,7 +77,7 @@ if ($active_category !== 'All') {
 <!-- Add/Edit Product Modal -->
 <div id="product-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
-        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" class="flex flex-col h-full">
+        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" enctype="multipart/form-data" class="flex flex-col h-full">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="product-modal-title" class="text-lg font-bold dark:text-gray-100">Add New Product</h3>
                 <button type="button" title="Close" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
@@ -83,11 +88,22 @@ if ($active_category !== 'All') {
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Product Name</label>
                     <input type="text" name="name" id="product_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Primary Image</label>
+                        <input type="file" name="primary_image" id="product_primary_image" accept="image/*" class="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300">
+                        <p class="text-xs text-gray-500 mt-1 dark:text-gray-400">If not uploaded, it stays blank.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Additional Images</label>
+                        <input type="file" name="product_images[]" id="product_images" accept="image/*" multiple class="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300">
+                    </div>
+                </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 1</label><input type="number" step="0.01" name="price_tier_1" id="product_price_tier_1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 2</label><input type="number" step="0.01" name="price_tier_2" id="product_price_tier_2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 3</label><input type="number" step="0.01" name="price_tier_3" id="product_price_tier_3" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 4</label><input type="number" step="0.01" name="price_tier_4" id="product_price_tier_4" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_1" id="product_price_tier_1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(2, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_2" id="product_price_tier_2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(3, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_3" id="product_price_tier_3" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(4, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_4" id="product_price_tier_4" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
                 </div>
                  <div class="grid grid-cols-2 gap-4">
                     <div>
@@ -110,7 +126,7 @@ if ($active_category !== 'All') {
                 </div>
                  <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Base Price (Rate 1)</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Base Price (<?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?>)</label>
                         <input type="number" step="0.01" name="price" id="product_price" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                     </div>
                     <div>
@@ -186,6 +202,8 @@ if ($active_category !== 'All') {
     function openProductModal(product = null) {
         if (window.closeSidebar) window.closeSidebar();
         document.getElementById('product-form').reset();
+        document.getElementById('product_primary_image').value = '';
+        document.getElementById('product_images').value = '';
         if (product) {
             document.getElementById('product-modal-title').textContent = 'Edit Product';
             document.getElementById('product_id').value = product.id;

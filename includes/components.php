@@ -15,7 +15,7 @@ function render_customer_card($customer, $can_approve) {
         <div>
             <p><span class="font-medium dark:text-gray-300">Balance:</span> ₹<?= number_format($customer['outstandingBalance']) ?></p>
             <p><span class="font-medium dark:text-gray-300">Type:</span> <?= htmlspecialchars($customer['type']) ?></p>
-            <p><span class="font-medium dark:text-gray-300">Pricing:</span> Rate <?= (int)($customer['pricing_type'] ?? 1) ?></p>
+            <p><span class="font-medium dark:text-gray-300">Pricing:</span> <?= get_pricing_type_label($customer['pricing_type'] ?? 1) ?></p>
         </div>
         <div class="flex items-center gap-2">
             <?php if ($customer['status'] === 'Pending Approval' && $can_approve): ?>

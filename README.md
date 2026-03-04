@@ -54,3 +54,12 @@ This repository contains a monolithic PHP application for the Timber & Plywood b
     -   Use the default credentials:
         -   **Email:** `admin@timberinc.com`
         -   **Password:** `password123`
+
+## Media Uploads
+
+- Order and customer image uploads are stored on disk under:
+  - `uploads/order-images/`
+  - `uploads/customer-images/`
+  - `uploads/product-images/`
+- Ensure these directories are writable by your web server user in production.
+- APIs support image uploads using `multipart/form-data` (see `API_DOCUMENTATION.md`).
