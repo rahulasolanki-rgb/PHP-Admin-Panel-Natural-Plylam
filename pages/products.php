@@ -75,14 +75,14 @@ if ($active_category !== 'All') {
 
 
 <!-- Add/Edit Product Modal -->
-<div id="product-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col dark:bg-gray-800">
-        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" enctype="multipart/form-data" class="flex flex-col h-full">
+<div id="product-modal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl h-[90vh] flex flex-col overflow-hidden dark:bg-gray-800">
+        <form id="product-form" action="<?= BASE_PATH ?>/actions/save_product.php" method="POST" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0">
             <div class="flex items-center justify-between p-4 border-b dark:border-gray-700">
                 <h3 id="product-modal-title" class="text-lg font-bold dark:text-gray-100">Add New Product</h3>
                 <button type="button" title="Close" onclick="closeProductModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="p-6 overflow-y-auto space-y-4">
+            <div class="p-6 overflow-y-auto space-y-4 flex-1 min-h-0">
                 <input type="hidden" name="id" id="product_id">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Product Name</label>
