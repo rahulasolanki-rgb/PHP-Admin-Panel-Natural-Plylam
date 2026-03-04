@@ -22,19 +22,20 @@ $contactPerson = $_POST['contactPerson'];
 $phone = $_POST['phone'];
 $email = $_POST['email'];
 $password = $_POST['password']; // Remember to hash this in production
+$pricing_type = max(1, min(4, (int)($_POST['pricing_type'] ?? 1)));
 
 try {
     $pdo = pdo_connect_mysql();
     $pdo->beginTransaction();
 
     // Insert into customers table
-    $sql_cust = "INSERT INTO customers (name, contactPerson, phone, email, status) VALUES (?, ?, ?, ?, 'Pending Approval')";
+    $sql_cust = "INSERT INTO customers (name, contactPerson, phone, email, status, pricing_type) VALUES (?, ?, ?, ?, 'Pending Approval', ?)";
     $stmt_cust = $pdo->prepare($sql_cust);
-    $stmt_cust->execute([$name, $contactPerson, $phone, $email]);
+    $stmt_cust->execute([$name, $contactPerson, $phone, $email, $pricing_type]);
     $customer_id = $pdo->lastInsertId();
     
     // Insert into users table
-    $sql_user = "INSERT INTO users (name, email, phone, password, role, status, customer_id) VALUES (?, ?, ?, ?, 'Customer', 'Active', ?)";
+    $sql_user = "INSERT INTO users (name, email, phone, password, role, status, customer_id) VALUES (?, ?, ?, ?, 'Customer', 'Inactive', ?)";
     $stmt_user = $pdo->prepare($sql_user);
     $stmt_user->execute([$contactPerson, $email, $phone, $password, $customer_id]);
     

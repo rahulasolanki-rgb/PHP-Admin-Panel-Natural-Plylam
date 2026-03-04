@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $order_id = $_GET['id'] ?? null;
 
         if ($order_id) {
-            $stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
+            $stmt = $pdo->prepare('SELECT o.*, c.pricing_type AS customer_pricing_type FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = ?');
             $stmt->execute([$order_id]);
             $order = $stmt->fetch();
 
@@ -31,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 exit;
             }
 
+            $order['pricing_type'] = (int)($order['pricing_type'] ?: $order['customer_pricing_type']);
+            unset($order['customer_pricing_type']);
+
             $stmt_items = $pdo->prepare('SELECT product_id, productName, quantity, unitPrice FROM order_items WHERE order_id = ?');
             $stmt_items->execute([$order_id]);
             $order['items'] = $stmt_items->fetchAll();
@@ -43,41 +46,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $params = [];
 
         if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
-            $where[] = 'customer_id = ?';
+$where[] = 'o.customer_id = ?';
             $params[] = $user['customer_id'];
         } elseif ($user['role'] === 'Sales Person') {
             $scope = $_GET['scope'] ?? 'assigned';
 
             if ($scope === 'mine') {
-                $where[] = 'sales_person_id = ?';
+$where[] = 'o.sales_person_id = ?';
                 $params[] = $user['id'];
             } else {
-                $where[] = 'customer_id IN (SELECT id FROM customers WHERE sales_person_id = ?)';
+$where[] = 'o.customer_id IN (SELECT id FROM customers WHERE sales_person_id = ?)';
                 $params[] = $user['id'];
             }
         }
 
         $status = trim($_GET['status'] ?? '');
         if ($status !== '') {
-            $where[] = 'status = ?';
+$where[] = 'o.status = ?';
             $params[] = $status;
         }
 
         $from_date = trim($_GET['from_date'] ?? '');
         if ($from_date !== '') {
-            $where[] = 'DATE(order_date) >= ?';
+$where[] = 'DATE(o.order_date) >= ?';
             $params[] = $from_date;
         }
 
         $to_date = trim($_GET['to_date'] ?? '');
         if ($to_date !== '') {
-            $where[] = 'DATE(order_date) <= ?';
+$where[] = 'DATE(o.order_date) <= ?';
             $params[] = $to_date;
         }
 
         $search = trim($_GET['search'] ?? '');
         if ($search !== '') {
-            $where[] = '(id LIKE ? OR customerName LIKE ?)';
+$where[] = '(o.id LIKE ? OR o.customerName LIKE ?)';
             $params[] = '%' . $search . '%';
             $params[] = '%' . $search . '%';
         }
@@ -88,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
         $where_sql = count($where) ? ' WHERE ' . implode(' AND ', $where) : '';
 
-        $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders' . $where_sql);
+$count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customers c ON c.id = o.customer_id' . $where_sql);
         $count_stmt->execute($params);
         $total = (int)$count_stmt->fetchColumn();
 
@@ -96,12 +99,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $data_params[] = $per_page;
         $data_params[] = $offset;
 
-        $stmt = $pdo->prepare('SELECT * FROM orders' . $where_sql . ' ORDER BY order_date DESC LIMIT ? OFFSET ?');
+        $stmt = $pdo->prepare('SELECT o.*, c.pricing_type AS customer_pricing_type FROM orders o JOIN customers c ON c.id = o.customer_id' . $where_sql . ' ORDER BY o.order_date DESC LIMIT ? OFFSET ?');
         $stmt->execute($data_params);
 
         echo json_encode([
             'success' => true,
-            'data' => $stmt->fetchAll(),
+            'data' => array_map(function ($row) {
+                $row['pricing_type'] = (int)($row['pricing_type'] ?: $row['customer_pricing_type']);
+                unset($row['customer_pricing_type']);
+                return $row;
+            }, $stmt->fetchAll()),
             'pagination' => [
                 'page' => $page,
                 'per_page' => $per_page,
@@ -125,9 +132,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $result = create_order_for_customer($pdo, (int)$user['customer_id'], $data['items'] ?? []);
         http_response_code(201);
-        echo json_encode(['success' => true, 'message' => 'Order created successfully.', 'order_id' => $result['order_id'], 'amount' => $result['amount']]);
+        echo json_encode(['success' => true, 'message' => 'Order created successfully.', 'order_id' => $result['order_id'], 'amount' => $result['amount'], 'pricing_type' => $result['pricing_type']]);
     } catch (InvalidArgumentException $e) {
         http_response_code(400);
+        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    } catch (RuntimeException $e) {
+        http_response_code(403);
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
     } catch (Throwable $e) {
         http_response_code(500);

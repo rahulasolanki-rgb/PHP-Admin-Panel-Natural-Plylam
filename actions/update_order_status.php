@@ -31,9 +31,9 @@ if ($order_id && $new_status) {
                 $grandTotal = $subTotal + $cgst + $sgst;
                 $invoice_id = 'INV-' . explode('-', $order_id)[1];
 
-                $sql_inv = "INSERT INTO invoices (id, order_id, issue_date, due_date, sub_total, cgst, sgst, grand_total, status, customer_id) VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 15 DAY), ?, ?, ?, ?, 'Due', ?)";
+                $sql_inv = "INSERT INTO invoices (id, order_id, issue_date, due_date, sub_total, cgst, sgst, grand_total, status, customer_id, pricing_type) VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 15 DAY), ?, ?, ?, ?, 'Due', ?, ?)";
                 $stmt_inv = $pdo->prepare($sql_inv);
-                $stmt_inv->execute([$invoice_id, $order_id, $subTotal, $cgst, $sgst, $grandTotal, $order['customer_id']]);
+                $stmt_inv->execute([$invoice_id, $order_id, $subTotal, $cgst, $sgst, $grandTotal, $order['customer_id'], (int)($order['pricing_type'] ?? 1)]);
             }
             
             // Update order status

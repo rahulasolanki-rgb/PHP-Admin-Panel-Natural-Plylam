@@ -48,6 +48,7 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
         <div class="text-right">
              <p><span class="font-bold">Date:</span> <?= date('d M, Y', strtotime($order['order_date'])) ?></p>
              <p><span class="font-bold">Status:</span> <span class="font-semibold px-2 py-1 rounded-full <?= get_order_status_class($order['status']) ?>"><?= htmlspecialchars($order['status']) ?></span></p>
+             <p><span class="font-bold">Pricing Type:</span> Rate <?= (int)($order['pricing_type'] ?? 1) ?></p>
         </div>
     </div>
     <div class="mt-6">

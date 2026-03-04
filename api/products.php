@@ -1,5 +1,6 @@
 <?php
 require_once 'auth_middleware.php';
+require_once 'order_service.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
@@ -14,6 +15,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 try {
     $where = ['p.status = ?'];
     $params = ['Active'];
+
+    $customer_pricing_type = null;
+    if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
+        $stmt_customer = $pdo->prepare('SELECT pricing_type, status FROM customers WHERE id = ?');
+        $stmt_customer->execute([$user['customer_id']]);
+        $customer = $stmt_customer->fetch();
+
+        if (!$customer || $customer['status'] !== 'Approved') {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Customer approval is pending.']);
+            exit;
+        }
+
+        $customer_pricing_type = (int)$customer['pricing_type'];
+    }
 
     $category = trim($_GET['category'] ?? '');
     if ($category !== '') {
@@ -66,12 +82,22 @@ try {
 
     $output = [];
     foreach ($products as $product) {
+        $selected_pricing_type = $customer_pricing_type ?: 1;
+        $selected_price = (float)$product[build_price_column_for_tier($selected_pricing_type)];
+
         $p_data = [
             'id' => $product['id'],
             'name' => $product['name'],
             'category' => $product['category_name'],
-            'price' => $product['price'],
+            'price' => $selected_price,
             'priceUnit' => $product['priceUnit'],
+            'pricing_type' => $selected_pricing_type,
+            'pricing_rates' => [
+                '1' => (float)$product['price_tier_1'],
+                '2' => (float)$product['price_tier_2'],
+                '3' => (float)$product['price_tier_3'],
+                '4' => (float)$product['price_tier_4'],
+            ],
         ];
 
         if ($user['role'] === 'Sales Person') {

@@ -9,7 +9,7 @@ $customer_id = $_GET['id'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($user['role'] === 'Sales Person' && !$customer_id) {
-        $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance FROM customers WHERE sales_person_id = ?');
+        $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance, pricing_type, status FROM customers WHERE sales_person_id = ?');
         $stmt->execute([$user['id']]);
         echo json_encode($stmt->fetchAll());
     } elseif ($user['role'] === 'Sales Person' && $customer_id) {

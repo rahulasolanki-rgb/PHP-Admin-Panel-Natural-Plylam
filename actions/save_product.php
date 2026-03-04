@@ -16,6 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $category_id = $_POST['category_id'];
     $gstRate = $_POST['gstRate'];
     $price = $_POST['price'];
+    $price_tier_1 = $_POST['price_tier_1'] ?? $price;
+    $price_tier_2 = $_POST['price_tier_2'] ?? $price;
+    $price_tier_3 = $_POST['price_tier_3'] ?? $price;
+    $price_tier_4 = $_POST['price_tier_4'] ?? $price;
     $priceUnit = $_POST['priceUnit'];
     $stock = $_POST['stock'];
     $reorderLevel = $_POST['reorderLevel'];
@@ -28,14 +32,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $category_name = $stmt_cat->fetchColumn();
 
             $new_id = strtoupper(substr($category_name, 0, 3)) . '-' . rand(100, 999);
-            $sql = "INSERT INTO products (id, name, category_id, stock, price, status, priceUnit, gstRate, reorderLevel) VALUES (?, ?, ?, ?, ?, 'Active', ?, ?, ?)";
+            $sql = "INSERT INTO products (id, name, category_id, stock, price, price_tier_1, price_tier_2, price_tier_3, price_tier_4, status, priceUnit, gstRate, reorderLevel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$new_id, $name, $category_id, $stock, $price, $priceUnit, $gstRate, $reorderLevel]);
+            $stmt->execute([$new_id, $name, $category_id, $stock, $price, $price_tier_1, $price_tier_2, $price_tier_3, $price_tier_4, $priceUnit, $gstRate, $reorderLevel]);
         } else {
             // Update
-            $sql = "UPDATE products SET name = ?, category_id = ?, stock = ?, price = ?, priceUnit = ?, gstRate = ?, reorderLevel = ? WHERE id = ?";
+            $sql = "UPDATE products SET name = ?, category_id = ?, stock = ?, price = ?, price_tier_1 = ?, price_tier_2 = ?, price_tier_3 = ?, price_tier_4 = ?, priceUnit = ?, gstRate = ?, reorderLevel = ? WHERE id = ?";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$name, $category_id, $stock, $price, $priceUnit, $gstRate, $reorderLevel, $id]);
+            $stmt->execute([$name, $category_id, $stock, $price, $price_tier_1, $price_tier_2, $price_tier_3, $price_tier_4, $priceUnit, $gstRate, $reorderLevel, $id]);
         }
     } catch (PDOException $e) {
         // Handle error

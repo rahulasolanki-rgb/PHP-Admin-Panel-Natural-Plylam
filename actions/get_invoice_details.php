@@ -15,7 +15,7 @@ if (!$invoice_id) {
 $pdo = pdo_connect_mysql();
 
 // Get Invoice Details
-$stmt = $pdo->prepare("SELECT i.*, c.name as customerName, c.address as customerAddress, c.phone as customerPhone FROM invoices i JOIN customers c ON i.customer_id = c.id WHERE i.id = ?");
+$stmt = $pdo->prepare("SELECT i.*, c.name as customerName, c.address as customerAddress, c.phone as customerPhone, o.pricing_type as order_pricing_type FROM invoices i JOIN customers c ON i.customer_id = c.id JOIN orders o ON o.id = i.order_id WHERE i.id = ?");
 $stmt->execute([$invoice_id]);
 $invoice = $stmt->fetch();
 
@@ -56,6 +56,7 @@ $company_info = get_company_info($pdo);
         <div class="text-right dark:text-gray-300">
             <p><span class="font-bold dark:text-gray-200">Issue Date:</span> <?= date('d M, Y', strtotime($invoice['issue_date'])) ?></p>
             <p><span class="font-bold dark:text-gray-200">Due Date:</span> <?= date('d M, Y', strtotime($invoice['due_date'])) ?></p>
+            <p><span class="font-bold dark:text-gray-200">Pricing Type:</span> Rate <?= (int)($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
         </div>
     </div>
     <!-- Items Table -->
