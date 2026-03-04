@@ -27,7 +27,7 @@ if ($active_category !== 'All') {
 
     <!-- Search -->
     <div class="mb-4">
-        <input id="product-search-input" type="text" placeholder="Search for products..." value="<?= htmlspecialchars($search) ?>" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+        <input id="product-search-input" type="text" placeholder="Search for products..." value="<?= htmlspecialchars($search) ?>" class="block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
     </div>
 
     <!-- Category Filters -->
@@ -86,29 +86,29 @@ if ($active_category !== 'All') {
                 <input type="hidden" name="id" id="product_id">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Product Name</label>
-                    <input type="text" name="name" id="product_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                    <input type="text" name="name" id="product_name" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Primary Image</label>
-                        <input type="file" name="primary_image" id="product_primary_image" accept="image/*" class="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300">
+                        <input type="file" name="primary_image" id="product_primary_image" accept="image/*" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:file:bg-gray-600 dark:file:text-gray-100">
                         <p class="text-xs text-gray-500 mt-1 dark:text-gray-400">If not uploaded, it stays blank.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Additional Images</label>
-                        <input type="file" name="product_images[]" id="product_images" accept="image/*" multiple class="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300">
+                        <input type="file" name="product_images[]" id="product_images" accept="image/*" multiple class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:file:bg-gray-600 dark:file:text-gray-100">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_1" id="product_price_tier_1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(2, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_2" id="product_price_tier_2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(3, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_3" id="product_price_tier_3" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(4, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_4" id="product_price_tier_4" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_1" id="product_price_tier_1" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(2, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_2" id="product_price_tier_2" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(3, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_3" id="product_price_tier_3" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"><?= htmlspecialchars(get_pricing_type_label(4, $pdo)) ?></label><input type="number" step="0.01" name="price_tier_4" id="product_price_tier_4" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
                 </div>
                  <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                        <select name="category_id" id="product_category" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <select name="category_id" id="product_category" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                             <?php foreach($all_categories as $cat): ?>
                             <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
                             <?php endforeach; ?>
@@ -116,7 +116,7 @@ if ($active_category !== 'All') {
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">GST Rate (%)</label>
-                        <select name="gstRate" id="product_gst" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <select name="gstRate" id="product_gst" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                             <option>5</option>
                             <option>12</option>
                             <option>18</option>
@@ -127,11 +127,11 @@ if ($active_category !== 'All') {
                  <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Base Price (<?= htmlspecialchars(get_pricing_type_label(1, $pdo)) ?>)</label>
-                        <input type="number" step="0.01" name="price" id="product_price" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <input type="number" step="0.01" name="price" id="product_price" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Price Unit</label>
-                        <select name="priceUnit" id="product_price_unit" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <select name="priceUnit" id="product_price_unit" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                             <option value="per piece">Per Piece</option>
                             <option value="per sqft">Per Sq.Ft.</option>
                             <option value="per cft">Per C.Ft.</option>
@@ -141,11 +141,11 @@ if ($active_category !== 'All') {
                  <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Current Stock</label>
-                        <input type="number" name="stock" id="product_stock" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <input type="number" name="stock" id="product_stock" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Reorder Level</label>
-                        <input type="number" name="reorderLevel" id="product_reorder" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <input type="number" name="reorderLevel" id="product_reorder" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                     </div>
                 </div>
             </div>
@@ -173,11 +173,11 @@ if ($active_category !== 'All') {
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adjustment (e.g., 50 or -10)</label>
-                    <input type="number" name="change" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                    <input type="number" name="change" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Reason for Adjustment</label>
-                    <input type="text" name="reason" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                    <input type="text" name="reason" class="mt-1 block w-full rounded-lg border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 </div>
             </div>
             <div class="p-4 bg-gray-50 border-t flex justify-end dark:bg-gray-800/50 dark:border-gray-700">
