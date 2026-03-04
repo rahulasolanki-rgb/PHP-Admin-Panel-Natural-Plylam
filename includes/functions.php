@@ -252,13 +252,81 @@ function get_tally_sync_logs($pdo, $limit = 20) {
     return $stmt ? $stmt->fetchAll() : [];
 }
 
+function ensure_notifications_schema($pdo) {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS notifications (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        type VARCHAR(50) NOT NULL,
+        message TEXT NOT NULL,
+        link VARCHAR(100) NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        is_active TINYINT(1) NOT NULL DEFAULT 1
+    )");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS notification_user_status (
+        user_id INT NOT NULL,
+        notification_id INT NOT NULL,
+        seen TINYINT(1) NOT NULL DEFAULT 0,
+        cleared TINYINT(1) NOT NULL DEFAULT 0,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (user_id, notification_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (notification_id) REFERENCES notifications(id) ON DELETE CASCADE
+    )");
+}
+
+function seed_default_notifications($pdo) {
+    ensure_notifications_schema($pdo);
+
+    $count = (int)$pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn();
+    if ($count > 0) {
+        return;
+    }
+
+    $stmt = $pdo->prepare('INSERT INTO notifications (type, message, link, created_at) VALUES (?, ?, ?, ?)');
+    $stmt->execute(['new_order', 'New order ORD-26004 from Elegant Interiors.', 'orders', '2026-08-02 11:30:00']);
+    $stmt->execute(['low_stock', 'Stock for "12mm Commercial Plywood" is low (8 units).', 'products', '2026-08-02 09:00:00']);
+    $stmt->execute(['new_customer', 'New customer "Elegant Interiors" requires approval.', 'customers', '2026-08-01 16:45:00']);
+}
+
 function get_notifications($pdo) {
-    // This is a mocked implementation. A real one would query a notifications table.
-    return [
-        ['id' => 1, 'type' => 'new_order', 'message' => 'New order ORD-26004 from Elegant Interiors.', 'timestamp' => '2026-08-02 11:30:00', 'seen' => false, 'link' => 'orders'],
-        ['id' => 2, 'type' => 'low_stock', 'message' => 'Stock for "12mm Commercial Plywood" is low (8 units).', 'timestamp' => '2026-08-02 09:00:00', 'seen' => false, 'link' => 'products'],
-        ['id' => 3, 'type' => 'new_customer', 'message' => 'New customer "Elegant Interiors" requires approval.', 'timestamp' => '2026-08-01 16:45:00', 'seen' => true, 'link' => 'customers'],
-    ];
+    ensure_notifications_schema($pdo);
+    seed_default_notifications($pdo);
+
+    $user_id = (int)($_SESSION['user']['id'] ?? 0);
+    if ($user_id <= 0) {
+        return [];
+    }
+
+    $sql = "SELECT n.id, n.type, n.message, n.link, n.created_at AS timestamp,
+                   COALESCE(nus.seen, 0) AS seen
+            FROM notifications n
+            LEFT JOIN notification_user_status nus
+              ON nus.notification_id = n.id AND nus.user_id = ?
+            WHERE n.is_active = 1 AND COALESCE(nus.cleared, 0) = 0
+            ORDER BY n.created_at DESC, n.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$user_id]);
+    return $stmt->fetchAll();
+}
+
+function clear_notifications_for_user($pdo, int $user_id): void {
+    ensure_notifications_schema($pdo);
+
+    $stmt = $pdo->prepare('SELECT id FROM notifications WHERE is_active = 1');
+    $stmt->execute();
+    $notification_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (empty($notification_ids)) {
+        return;
+    }
+
+    $upsert = $pdo->prepare('INSERT INTO notification_user_status (user_id, notification_id, seen, cleared) VALUES (?, ?, 1, 1)
+        ON DUPLICATE KEY UPDATE seen = VALUES(seen), cleared = VALUES(cleared)');
+
+    foreach ($notification_ids as $notification_id) {
+        $upsert->execute([$user_id, (int)$notification_id]);
+    }
 }
 
 function get_dashboard_stats($pdo) {
@@ -517,6 +585,39 @@ function ensure_customer_images_table($pdo) {
     )");
 }
 
+function detect_image_extension(array $file): string {
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    $mime = '';
+    if (class_exists('finfo')) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = (string)$finfo->file($file['tmp_name']);
+    } elseif (function_exists('mime_content_type')) {
+        $mime = (string)mime_content_type($file['tmp_name']);
+    }
+
+    if ($mime !== '' && isset($allowed[$mime])) {
+        return $allowed[$mime];
+    }
+
+    $imageInfo = @getimagesize($file['tmp_name']);
+    $imageMime = is_array($imageInfo) ? ($imageInfo['mime'] ?? '') : '';
+    if ($imageMime !== '' && isset($allowed[$imageMime])) {
+        return $allowed[$imageMime];
+    }
+
+    $extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+        return $extension === 'jpeg' ? 'jpg' : $extension;
+    }
+
+    throw new RuntimeException('Only JPG, PNG, and WEBP images are allowed.');
+}
+
 function store_uploaded_image(array $file, string $folder): string {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         throw new RuntimeException('Image upload failed.');
@@ -526,27 +627,22 @@ function store_uploaded_image(array $file, string $folder): string {
         throw new RuntimeException('Image size must be less than 5MB.');
     }
 
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime = $finfo->file($file['tmp_name']);
-    $allowed = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-    ];
-
-    if (!isset($allowed[$mime])) {
-        throw new RuntimeException('Only JPG, PNG, and WEBP images are allowed.');
-    }
+    $extension = detect_image_extension($file);
 
     $target_dir = __DIR__ . '/../uploads/' . trim($folder, '/');
     if (!is_dir($target_dir) && !mkdir($target_dir, 0775, true) && !is_dir($target_dir)) {
         throw new RuntimeException('Unable to create upload directory.');
     }
 
-    $filename = uniqid('img_', true) . '.' . $allowed[$mime];
+    $filename = uniqid('img_', true) . '.' . $extension;
     $target_path = $target_dir . '/' . $filename;
 
-    if (!move_uploaded_file($file['tmp_name'], $target_path)) {
+    $saved = move_uploaded_file($file['tmp_name'], $target_path);
+    if (!$saved) {
+        $saved = @rename($file['tmp_name'], $target_path) || @copy($file['tmp_name'], $target_path);
+    }
+
+    if (!$saved) {
         throw new RuntimeException('Failed to save uploaded image.');
     }
 

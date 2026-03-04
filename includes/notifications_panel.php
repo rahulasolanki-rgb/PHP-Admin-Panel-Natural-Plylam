@@ -5,7 +5,8 @@
         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Notifications</h3>
         <div class="flex items-center gap-2">
             <?php if(count($notifications) > 0): ?>
-                <a href="<?= BASE_PATH ?>/actions/clear_notifications.php" class="text-sm font-medium text-primary hover:opacity-80">
+                <?php $redirect_uri = urlencode($_SERVER['REQUEST_URI'] ?? (BASE_PATH . '/index.php?page=dashboard')); ?>
+                <a href="<?= BASE_PATH ?>/actions/clear_notifications.php?redirect=<?= $redirect_uri ?>" class="text-sm font-medium text-primary hover:opacity-80">
                     Clear All
                 </a>
             <?php endif; ?>
