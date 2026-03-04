@@ -229,6 +229,14 @@ Fetch active products with pagination, search and filters.
         "3": 1450,
         "4": 1400
       },
+      "primary_image": "uploads/product-images/img_abc123.webp",
+      "images": [
+        {
+          "id": 10,
+          "image_path": "uploads/product-images/img_xyz456.jpg",
+          "created_at": "2026-01-10 09:21:33"
+        }
+      ],
       "stock_status": "In Stock"
     }
   ],
@@ -240,6 +248,34 @@ Fetch active products with pagination, search and filters.
   }
 }
 ```
+
+
+#### `POST /api/products.php?action=upload_images`
+Upload/update product images.
+
+- **Auth:** `Super Admin`, `Admin / Owner`, `Manager`, or `Sales Person`
+- **Request Body:** `multipart/form-data`
+  - `product_id` (required)
+  - `primary_image` (optional, single JPG/PNG/WEBP up to 5MB)
+  - `product_images[]` (optional, multiple JPG/PNG/WEBP up to 5MB each)
+
+**Success response (200)**
+```json
+{
+  "success": true,
+  "message": "Product images uploaded successfully.",
+  "product_id": "PLY-001",
+  "primary_image": "uploads/product-images/img_abc123.webp",
+  "gallery_images": [
+    "uploads/product-images/img_def456.jpg"
+  ]
+}
+```
+
+**Error responses**
+- `400`: missing `product_id` or files, invalid image, upload validation errors
+- `403`: unauthorized role
+- `404`: product not found
 
 ### Cart
 
