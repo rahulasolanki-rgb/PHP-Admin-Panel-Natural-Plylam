@@ -1,5 +1,6 @@
 <?php
 require_once 'auth_middleware.php';
+require_once 'order_service.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
@@ -63,8 +64,18 @@ function resolve_cart_user_context(PDO $pdo, array $user): array {
 $cart_context = resolve_cart_user_context($pdo, $user);
 $cart_user_id = $cart_context['user_id'];
 
+try {
+    $customer_context = fetch_customer_context($pdo, $cart_context['customer_id']);
+    $pricing_type = (int)$customer_context['pricing_type'];
+    $price_column = build_price_column_for_tier($pricing_type);
+} catch (RuntimeException $e) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $pdo->prepare('SELECT ci.product_id, p.name, p.price, ci.quantity, (p.price * ci.quantity) AS line_total FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.user_id = ? ORDER BY ci.id DESC');
+    $stmt = $pdo->prepare("SELECT ci.product_id, p.name, p.{$price_column} AS price, ci.quantity, (p.{$price_column} * ci.quantity) AS line_total FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.user_id = ? ORDER BY ci.id DESC");
     $stmt->execute([$cart_user_id]);
     $items = $stmt->fetchAll();
 
@@ -73,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $total += (float)$item['line_total'];
     }
 
-    echo json_encode(['items' => $items, 'total' => $total]);
+    echo json_encode(['items' => $items, 'total' => $total, 'pricing_type' => $pricing_type]);
     exit;
 }
 

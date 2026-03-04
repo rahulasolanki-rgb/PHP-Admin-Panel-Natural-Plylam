@@ -25,11 +25,18 @@ function authenticate_request() {
     }
 
     $pdo = pdo_connect_mysql();
-    $stmt = $pdo->prepare("SELECT u.* FROM users u JOIN api_tokens at ON u.id = at.user_id WHERE at.token = ? AND (at.expires_at IS NULL OR at.expires_at > NOW())");
+$stmt = $pdo->prepare("SELECT u.*, c.status AS customer_status, c.pricing_type FROM users u JOIN api_tokens at ON u.id = at.user_id LEFT JOIN customers c ON c.id = u.customer_id WHERE at.token = ? AND (at.expires_at IS NULL OR at.expires_at > NOW())");
     $stmt->execute([$token]);
     $user = $stmt->fetch();
 
     if ($user) {
+        if (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $user['customer_status'] !== 'Approved') {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Your account is pending approval.']);
+            exit;
+        }
+
+        $user['pricing_type'] = (int)($user['pricing_type'] ?? 1);
         unset($user['password']);
         return $user;
     }

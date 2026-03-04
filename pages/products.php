@@ -52,7 +52,7 @@ if ($active_category !== 'All') {
                         <p class="font-bold text-gray-800 truncate dark:text-gray-200"><?= htmlspecialchars($product['name']) ?></p>
                         <p class="text-sm text-gray-500 dark:text-gray-400"><?= htmlspecialchars($product['id']) ?></p>
                         <div class="mt-2 flex justify-between items-center">
-                            <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">₹<?= number_format($product['price']) ?></p>
+                            <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">R1 ₹<?= number_format($product['price_tier_1'] ?? $product['price']) ?></p>
                             <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $product['stock'] <= $product['reorderLevel'] ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' : 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' ?>">
                                 <?= $product['stock'] ?> in stock
                             </span>
@@ -83,6 +83,12 @@ if ($active_category !== 'All') {
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Product Name</label>
                     <input type="text" name="name" id="product_name" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 1</label><input type="number" step="0.01" name="price_tier_1" id="product_price_tier_1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 2</label><input type="number" step="0.01" name="price_tier_2" id="product_price_tier_2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 3</label><input type="number" step="0.01" name="price_tier_3" id="product_price_tier_3" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rate 4</label><input type="number" step="0.01" name="price_tier_4" id="product_price_tier_4" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                </div>
                  <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
@@ -104,7 +110,7 @@ if ($active_category !== 'All') {
                 </div>
                  <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Price</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Base Price (Rate 1)</label>
                         <input type="number" step="0.01" name="price" id="product_price" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                     </div>
                     <div>
@@ -187,6 +193,10 @@ if ($active_category !== 'All') {
             document.getElementById('product_category').value = product.category_id;
             document.getElementById('product_gst').value = product.gstRate;
             document.getElementById('product_price').value = product.price;
+            document.getElementById('product_price_tier_1').value = product.price_tier_1 || product.price;
+            document.getElementById('product_price_tier_2').value = product.price_tier_2 || product.price;
+            document.getElementById('product_price_tier_3').value = product.price_tier_3 || product.price;
+            document.getElementById('product_price_tier_4').value = product.price_tier_4 || product.price;
             document.getElementById('product_price_unit').value = product.priceUnit;
             document.getElementById('product_stock').value = product.stock;
             document.getElementById('product_reorder').value = product.reorderLevel;

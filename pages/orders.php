@@ -101,6 +101,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                 <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Customer:</span> <?= htmlspecialchars($order['customerName']) ?></p>
                 <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Date:</span> <?= date('d M, Y', strtotime($order['order_date'])) ?></p>
                 <p class="text-gray-900 font-semibold dark:text-gray-100"><span class="font-medium">Amount:</span> ₹<?= number_format($order['amount']) ?></p>
+                <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Pricing:</span> Rate <?= (int)($order['pricing_type'] ?? 1) ?></p>
             </div>
 
             <div class="mt-3">
@@ -119,6 +120,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Customer</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Date</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Amount</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Pricing</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Status</th>
                     <th scope="col" class="relative px-6 py-3"><span class="sr-only">View</span></th>
                 </tr>
@@ -130,6 +132,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200"><?= htmlspecialchars($order['customerName']) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"><?= date('d M, Y', strtotime($order['order_date'])) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800 dark:text-gray-200">₹<?= number_format($order['amount']) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">Rate <?= (int)($order['pricing_type'] ?? 1) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
                         <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?= get_order_status_class($order['status']) ?>">
                             <?= htmlspecialchars($order['status']) ?>
@@ -176,7 +179,9 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     <select name="customer_id" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                         <option value="">Select a customer</option>
                         <?php foreach($customers as $customer): ?>
-                        <option value="<?= $customer['id'] ?>"><?= htmlspecialchars($customer['name']) ?></option>
+                        <?php if (($customer['status'] ?? '') === 'Approved'): ?>
+                        <option value="<?= $customer['id'] ?>"><?= htmlspecialchars($customer['name']) ?> (Rate <?= (int)($customer['pricing_type'] ?? 1) ?>)</option>
+                        <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -283,8 +288,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     <option value="">Select product</option>
                     ${productsData.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
                 </select>
-                <input type="number" name="items[${itemIndex}][quantity]" placeholder="Qty" value="1" min="1" class="col-span-3 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
-                <input type="number" name="items[${itemIndex}][unitPrice]" placeholder="Price" step="0.01" class="col-span-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                <input type="number" name="items[${itemIndex}][quantity]" placeholder="Qty" value="1" min="1" class="col-span-5 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
                 <button type="button" onclick="removeOrderItem(${itemIndex})" class="col-span-1 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">&times;</button>
             </div>
         `;

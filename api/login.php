@@ -35,6 +35,22 @@ try {
         exit;
     }
 
+
+    if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
+        $stmt_customer = $pdo->prepare('SELECT status, pricing_type FROM customers WHERE id = ?');
+        $stmt_customer->execute([$user['customer_id']]);
+        $customer = $stmt_customer->fetch();
+
+        if (!$customer || $customer['status'] !== 'Approved') {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Your account is pending approval.']);
+            exit;
+        }
+
+        $user['customer_status'] = $customer['status'];
+        $user['pricing_type'] = (int)$customer['pricing_type'];
+    }
+
     if ($app_role && $user['role'] !== $app_role) {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'This account does not have access to the requested app role.']);

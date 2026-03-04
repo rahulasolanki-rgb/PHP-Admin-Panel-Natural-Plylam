@@ -136,12 +136,21 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
                     <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address*</label>
                     <input type="email" name="email" id="email" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                 </div>
-                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                      <div>
                         <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Partner Type</label>
                         <select name="type" id="type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                             <option>Dealer</option>
                             <option>Retailer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="pricing_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Pricing Type</label>
+                        <select name="pricing_type" id="pricing_type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <option value="1">Rate 1</option>
+                            <option value="2">Rate 2</option>
+                            <option value="3">Rate 3</option>
+                            <option value="4">Rate 4</option>
                         </select>
                     </div>
                     <div>
@@ -204,9 +213,11 @@ function openEditModal(customer = null) {
         document.getElementById('email').value = customer.email;
         document.getElementById('type').value = customer.type;
         document.getElementById('creditLimit').value = customer.creditLimit;
+        document.getElementById('pricing_type').value = customer.pricing_type || 1;
     } else {
         modalTitle.textContent = 'Add New Partner';
         document.getElementById('customer_id').value = '';
+        document.getElementById('pricing_type').value = '1';
     }
     closeCustomerDetailModal(); // Close detail modal if open
     editModal.classList.remove('hidden');

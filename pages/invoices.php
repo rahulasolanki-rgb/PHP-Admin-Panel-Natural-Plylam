@@ -1,8 +1,9 @@
 <?php
 $stmt = $pdo->query("
-    SELECT i.*, c.name as customerName 
+    SELECT i.*, c.name as customerName, o.pricing_type as order_pricing_type 
     FROM invoices i 
-    JOIN customers c ON i.customer_id = c.id 
+    JOIN customers c ON i.customer_id = c.id
+    JOIN orders o ON o.id = i.order_id 
     ORDER BY i.issue_date DESC");
 $invoices = $stmt->fetchAll();
 ?>
@@ -17,6 +18,7 @@ $invoices = $stmt->fetchAll();
                 <div>
                     <p class="font-bold text-primary"><?= htmlspecialchars($invoice['id']) ?></p>
                     <p class="text-sm text-gray-700 dark:text-gray-300"><?= htmlspecialchars($invoice['customerName']) ?></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Rate <?= (int)($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
                 </div>
                 <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $status_color ?>"><?= htmlspecialchars($invoice['status']) ?></span>
             </div>

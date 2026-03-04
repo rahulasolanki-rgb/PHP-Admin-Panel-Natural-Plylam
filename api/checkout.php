@@ -81,7 +81,10 @@ try {
     $stmt_clear->execute([$checkout_context['user_id']]);
 
     http_response_code(201);
-    echo json_encode(['success' => true, 'message' => 'Checkout completed successfully.', 'order_id' => $result['order_id'], 'amount' => $result['amount']]);
+    echo json_encode(['success' => true, 'message' => 'Checkout completed successfully.', 'order_id' => $result['order_id'], 'amount' => $result['amount'], 'pricing_type' => $result['pricing_type']]);
+} catch (RuntimeException $e) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Checkout failed.']);

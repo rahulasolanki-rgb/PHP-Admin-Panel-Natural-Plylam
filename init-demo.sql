@@ -35,6 +35,7 @@ CREATE TABLE `customers` (
   `creditLimit` DECIMAL(12, 2) DEFAULT 0.00,
   `outstandingBalance` DECIMAL(12, 2) DEFAULT 0.00,
   `status` ENUM('Approved', 'Pending Approval') NOT NULL DEFAULT 'Pending Approval',
+  `pricing_type` TINYINT NOT NULL DEFAULT 1,
   `sales_person_id` INT,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`sales_person_id`) REFERENCES `users`(`id`)
@@ -53,6 +54,10 @@ CREATE TABLE `products` (
   `category_id` INT,
   `stock` INT NOT NULL,
   `price` DECIMAL(10, 2) NOT NULL,
+  `price_tier_1` DECIMAL(10, 2) NOT NULL,
+  `price_tier_2` DECIMAL(10, 2) NOT NULL,
+  `price_tier_3` DECIMAL(10, 2) NOT NULL,
+  `price_tier_4` DECIMAL(10, 2) NOT NULL,
   `status` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
   `priceUnit` VARCHAR(20),
   `gstRate` INT,
@@ -72,6 +77,7 @@ CREATE TABLE `orders` (
   `paymentStatus` ENUM('Credit', 'Paid') NOT NULL DEFAULT 'Credit',
   `sales_person_id` INT,
   `salesPerson` VARCHAR(100),
+  `pricing_type` TINYINT NOT NULL DEFAULT 1,
   FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`),
   FOREIGN KEY (`sales_person_id`) REFERENCES `users`(`id`)
 );
@@ -113,6 +119,7 @@ CREATE TABLE `invoices` (
   `sgst` DECIMAL(12, 2),
   `grand_total` DECIMAL(12, 2),
   `status` ENUM('Paid', 'Due', 'Overdue') NOT NULL DEFAULT 'Due',
+  `pricing_type` TINYINT NOT NULL DEFAULT 1,
   FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`),
   FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`)
 );
@@ -192,10 +199,10 @@ INSERT INTO `users` (`id`, `name`, `email`, `password`, `phone`, `role`, `status
 (3, 'Sales Person User', 'sales@timberinc.com', '$2y$10$9G2p1H1gL6mJ5Z9eZ4X.L.jF3n8bN6P/a3yY0z8x7t.R4P0lO3wIe', '9876543212', 'Sales Person', 'Active');
 
 -- Create Customers
-INSERT INTO `customers` (`id`, `name`, `legalName`, `gstin`, `address`, `contactPerson`, `phone`, `email`, `type`, `creditLimit`, `outstandingBalance`, `status`, `sales_person_id`) VALUES
-(1, 'BuildRight Constructions', 'BuildRight Constructions Pvt Ltd', '29AABCU9567M1Z5', '123 MG Road, Bangalore', 'Priya Singh', '9988776655', 'priya.s@buildright.com', 'Dealer', 500000.00, 125000.00, 'Approved', 3),
-(2, 'Elegant Interiors', 'Elegant Interiors LLP', '32BBBFG4589K1Z3', '456 Residency Road, Bangalore', 'Mike Ross', '9988776644', 'mike.r@elegant.com', 'Retailer', 100000.00, 0.00, 'Approved', 3),
-(3, 'New Age Developers', 'New Age Developers Inc', '27CCCHJ7894L1Z2', '789 Koramangala, Bangalore', 'Sarah Jenkins', '9988776633', 'sarah.j@newage.com', 'Dealer', 200000.00, 35000.00, 'Pending Approval', 3);
+INSERT INTO `customers` (`id`, `name`, `legalName`, `gstin`, `address`, `contactPerson`, `phone`, `email`, `type`, `creditLimit`, `outstandingBalance`, `status`, `pricing_type`, `sales_person_id`) VALUES
+(1, 'BuildRight Constructions', 'BuildRight Constructions Pvt Ltd', '29AABCU9567M1Z5', '123 MG Road, Bangalore', 'Priya Singh', '9988776655', 'priya.s@buildright.com', 'Dealer', 500000.00, 125000.00, 'Approved', 1, 3),
+(2, 'Elegant Interiors', 'Elegant Interiors LLP', '32BBBFG4589K1Z3', '456 Residency Road, Bangalore', 'Mike Ross', '9988776644', 'mike.r@elegant.com', 'Retailer', 100000.00, 0.00, 'Approved', 2, 3),
+(3, 'New Age Developers', 'New Age Developers Inc', '27CCCHJ7894L1Z2', '789 Koramangala, Bangalore', 'Sarah Jenkins', '9988776633', 'sarah.j@newage.com', 'Dealer', 200000.00, 35000.00, 'Pending Approval', 3, 3);
 
 -- Create Customer Users (for mobile app login)
 INSERT INTO `users` (`name`, `email`, `password`, `phone`, `role`, `status`, `customer_id`) VALUES
@@ -209,20 +216,20 @@ INSERT INTO `categories` (`id`, `name`) VALUES
 (3, 'Veneer');
 
 -- Create Products
-INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `status`, `priceUnit`, `gstRate`, `reorderLevel`) VALUES
-('PLY-001', '18mm Gurjan Plywood (8x4)', 1, 150, 2200.00, 'Active', 'per piece', 18, 20),
-('PLY-002', '12mm Commercial Plywood', 1, 8, 1400.00, 'Active', 'per piece', 18, 10),
-('TIM-001', 'Teak Wood (CFT)', 2, 50, 4500.00, 'Active', 'per cft', 18, 5),
-('VEN-001', 'Natural Oak Veneer', 3, 300, 80.00, 'Active', 'per sqft', 12, 50);
+INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `price_tier_1`, `price_tier_2`, `price_tier_3`, `price_tier_4`, `status`, `priceUnit`, `gstRate`, `reorderLevel`) VALUES
+('PLY-001', '18mm Gurjan Plywood (8x4)', 1, 150, 2200.00, 2200.00, 2150.00, 2100.00, 2050.00, 'Active', 'per piece', 18, 20),
+('PLY-002', '12mm Commercial Plywood', 1, 8, 1400.00, 1400.00, 1375.00, 1350.00, 1325.00, 'Active', 'per piece', 18, 10),
+('TIM-001', 'Teak Wood (CFT)', 2, 50, 4500.00, 4500.00, 4425.00, 4350.00, 4275.00, 'Active', 'per cft', 18, 5),
+('VEN-001', 'Natural Oak Veneer', 3, 300, 80.00, 80.00, 78.00, 76.00, 74.00, 'Active', 'per sqft', 12, 50);
 
 -- Create Orders
-INSERT INTO `orders` (`id`, `customer_id`, `customerName`, `order_date`, `amount`, `status`, `paymentStatus`, `sales_person_id`, `salesPerson`) VALUES
-('ORD-26001', 1, 'BuildRight Constructions', '2026-07-28 10:00:00', 55000.00, 'Completed', 'Paid', 3, 'Sales Person User'),
-('ORD-26002', 2, 'Elegant Interiors', '2026-07-29 14:30:00', 16000.00, 'Dispatched', 'Credit', 3, 'Sales Person User'),
-('ORD-26003', 1, 'BuildRight Constructions', '2026-08-01 11:00:00', 119000.00, 'Approved', 'Credit', 3, 'Sales Person User'),
-('ORD-26004', 2, 'Elegant Interiors', '2026-08-02 09:15:00', 38000.00, 'Created', 'Credit', 3, 'Sales Person User'),
-('ORD-26005', 1, 'BuildRight Constructions', '2026-05-15 10:00:00', 74500.00, 'Completed', 'Paid', 3, 'Sales Person User'),
-('ORD-26006', 2, 'Elegant Interiors', '2026-06-20 14:30:00', 32000.00, 'Completed', 'Paid', 3, 'Sales Person User');
+INSERT INTO `orders` (`id`, `customer_id`, `customerName`, `order_date`, `amount`, `status`, `paymentStatus`, `sales_person_id`, `salesPerson`, `pricing_type`) VALUES
+('ORD-26001', 1, 'BuildRight Constructions', '2026-07-28 10:00:00', 55000.00, 'Completed', 'Paid', 3, 'Sales Person User', 1),
+('ORD-26002', 2, 'Elegant Interiors', '2026-07-29 14:30:00', 16000.00, 'Dispatched', 'Credit', 3, 'Sales Person User', 2),
+('ORD-26003', 1, 'BuildRight Constructions', '2026-08-01 11:00:00', 119000.00, 'Approved', 'Credit', 3, 'Sales Person User', 1),
+('ORD-26004', 2, 'Elegant Interiors', '2026-08-02 09:15:00', 38000.00, 'Created', 'Credit', 3, 'Sales Person User', 2),
+('ORD-26005', 1, 'BuildRight Constructions', '2026-05-15 10:00:00', 74500.00, 'Completed', 'Paid', 3, 'Sales Person User', 1),
+('ORD-26006', 2, 'Elegant Interiors', '2026-06-20 14:30:00', 32000.00, 'Completed', 'Paid', 3, 'Sales Person User', 2);
 
 -- Create Order Items
 INSERT INTO `order_items` (`order_id`, `product_id`, `productName`, `quantity`, `unitPrice`) VALUES
