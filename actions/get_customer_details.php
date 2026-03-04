@@ -30,6 +30,7 @@ $orders = $stmt_orders->fetchAll();
 $stmt_notes = $pdo->prepare("SELECT cn.*, u.name as salesPersonName FROM customer_notes cn JOIN users u ON cn.user_id = u.id WHERE cn.customer_id = ? ORDER BY cn.created_at DESC");
 $stmt_notes->execute([$customer_id]);
 $notes = $stmt_notes->fetchAll();
+$images = get_customer_images($pdo, (int)$customer_id);
 
 $can_edit = in_array($current_user['role'], ['Manager', 'Super Admin']);
 ?>
@@ -46,6 +47,24 @@ $can_edit = in_array($current_user['role'], ['Manager', 'Super Admin']);
             <p><?= htmlspecialchars($customer['email']) ?> | <?= htmlspecialchars($customer['phone']) ?></p>
             <p><?= htmlspecialchars($customer['address']) ?></p>
         </div>
+    </div>
+
+    <div class="mb-6">
+        <h4 class="font-bold text-md text-gray-800 mb-2 dark:text-gray-200">Uploaded Images / Logos</h4>
+        <?php if (!empty($images)): ?>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <?php foreach($images as $image): ?>
+                    <a href="<?= BASE_PATH ?>/<?= htmlspecialchars($image['image_path']) ?>" target="_blank" rel="noopener noreferrer" class="group block rounded-lg border border-gray-200 overflow-hidden dark:border-gray-700">
+                        <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($image['image_path']) ?>" alt="Customer image" class="h-24 w-full object-cover bg-gray-100 dark:bg-gray-700">
+                        <div class="px-2 py-1 text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                            <?= htmlspecialchars($image['uploaded_by_name'] ?? 'Uploaded image') ?>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <p class="text-sm text-gray-500 dark:text-gray-400">No images uploaded yet.</p>
+        <?php endif; ?>
     </div>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
