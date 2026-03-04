@@ -14,14 +14,33 @@ $outstanding = $stmt_out->fetchAll();
 
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <!-- Sales Report -->
+    <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
+          <span class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Monthly sales performance</span>
+      </div>
+
+      <div class="overflow-x-auto pb-1">
+        <div class="flex items-end h-56 sm:h-64 min-w-[40rem] sm:min-w-0 gap-2 sm:gap-4">
+          <?php foreach($sales_data as $data): ?>
+            <div class="flex-1 min-w-[2.5rem] flex flex-col items-center justify-end">
+               <div class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;"></div>
+               <span class="text-[11px] sm:text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+
     <!-- Other Reports Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
         <!-- Product Movement -->
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-            <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Top Selling Products</h2>
+        <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Top Selling Products</h2>
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <table class="min-w-[28rem] w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-700/50">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Product</th>
@@ -41,10 +60,10 @@ $outstanding = $stmt_out->fetchAll();
         </div>
 
         <!-- Outstanding Payments -->
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-             <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Outstanding Payments</h2>
+        <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+             <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Outstanding Payments</h2>
              <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <table class="min-w-[28rem] w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-700/50">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">Customer</th>
@@ -67,16 +86,4 @@ $outstanding = $stmt_out->fetchAll();
         </div>
     </div>
 
-    <!-- Sales Report -->
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-      <h2 class="text-xl font-bold text-gray-800 mb-4 dark:text-gray-200">Sales Overview (<?= $sales_year ?>)</h2>
-      <div class="flex items-end h-64 space-x-2 sm:space-x-4">
-        <?php foreach($sales_data as $data): ?>
-          <div class="flex-1 flex flex-col items-center justify-end">
-             <div class="w-full bg-primary hover:opacity-90 transition-all rounded-t-md" style="height: <?= ($data['sales'] / $max_sales) * 100 ?>%;"></div>
-             <span class="text-xs text-gray-500 mt-2 dark:text-gray-400"><?= $data['month'] ?></span>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
 </div>
