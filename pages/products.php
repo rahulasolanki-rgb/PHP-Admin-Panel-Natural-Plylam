@@ -64,8 +64,8 @@ if ($active_category !== 'All') {
                         </div>
                     </div>
                     <div class="p-2 bg-gray-50 border-t flex justify-end gap-2 dark:bg-gray-700/50 dark:border-gray-700">
-                        <button title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
-                        <button title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button type="button" title="Adjust stock" onclick='openStockModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">tune</span></button>
+                        <button type="button" title="Edit product" onclick='openProductModal(<?= json_encode($product) ?>)' class="h-8 w-8 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary dark:hover:text-primary"><span class="material-symbols-outlined text-base">edit</span></button>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -201,6 +201,7 @@ if ($active_category !== 'All') {
 
     function openProductModal(product = null) {
         if (window.closeSidebar) window.closeSidebar();
+        closeStockModal();
         document.getElementById('product-form').reset();
         document.getElementById('product_primary_image').value = '';
         document.getElementById('product_images').value = '';
@@ -232,6 +233,7 @@ if ($active_category !== 'All') {
     
     function openStockModal(product) {
         if (window.closeSidebar) window.closeSidebar();
+        closeProductModal();
         document.getElementById('stock_product_id').value = product.id;
         document.getElementById('stock_product_name').textContent = product.name;
         document.getElementById('stock_current_value').textContent = product.stock;
