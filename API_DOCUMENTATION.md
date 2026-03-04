@@ -16,6 +16,8 @@ Most endpoints return JSON. Typical success/error envelopes are:
 
 Some read/list endpoints return arrays or objects directly (without a `success` wrapper), as noted below.
 
+> **Pricing tier note:** Product, cart, order and invoice responses now include `pricing_type` (1-4) and tier-aware pricing values where applicable.
+
 ---
 
 ## Authentication
@@ -156,6 +158,40 @@ Reset password using reset token.
 { "success": true, "message": "Password has been reset successfully." }
 ```
 
+### `POST /api/register.php`
+Register a new **primary customer** account (status starts as pending approval).
+
+- **Request Body:** form-data
+  - `name` (required, customer name)
+  - `contactPerson` (required)
+  - `phone` (required)
+  - `email` (required)
+  - `password` (required)
+  - `pricing_type` (optional, integer `1..4`, default `1`)
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Registration successful. Your account is pending approval." }
+```
+
+**Error responses**
+- `400`: missing required form fields
+- `409`: `{"success":false,"message":"An account with this email already exists."}`
+
+### `GET /api/verify_gstin.php?gstin=...`
+Validate GSTIN format and return a mocked legal name/address payload.
+
+**Success response (200)**
+```json
+{
+  "name": "Mock Legal Business Name Pvt Ltd",
+  "address": "123 Mock Address, Mock City, Mock State - 110011"
+}
+```
+
+**Error response**
+- `400`: `{"error":"Invalid GSTIN format."}`
+
 ---
 
 ## Customer App Endpoints
@@ -184,8 +220,15 @@ Fetch active products with pagination, search and filters.
       "id": "PLY-001",
       "name": "Marine Plywood",
       "category": "Plywood",
-      "price": "1500.00",
+      "price": 1500,
       "priceUnit": "sheet",
+      "pricing_type": 2,
+      "pricing_rates": {
+        "1": 1600,
+        "2": 1500,
+        "3": 1450,
+        "4": 1400
+      },
       "stock_status": "In Stock"
     }
   ],
@@ -203,6 +246,8 @@ Fetch active products with pagination, search and filters.
 #### `GET /api/cart.php`
 Gets the logged-in user cart.
 
+- **Sales Person support:** pass `customer_id` in query string to fetch cart for an assigned customer.
+
 **Success response (200)**
 ```json
 {
@@ -215,17 +260,20 @@ Gets the logged-in user cart.
       "line_total": "15000.00"
     }
   ],
-  "total": 15000
+  "total": 15000,
+  "pricing_type": 2
 }
 ```
 
 #### `POST /api/cart.php`
 Adds/updates a cart item.
 
+- **Sales Person support:** include `customer_id` in body when managing assigned customer cart.
+
 - **Request Body (JSON):**
-  ```json
-  { "product_id": "PLY-001", "quantity": 10 }
-  ```
+```json
+{ "product_id": "PLY-001", "quantity": 10, "customer_id": 5 }
+```
 
 **Success response (200)**
 ```json
@@ -235,6 +283,8 @@ Adds/updates a cart item.
 #### `DELETE /api/cart.php?product_id=PLY-001`
 Removes one product from cart.
 
+- **Sales Person support:** include `customer_id` query param as well.
+
 **Success response (200)**
 ```json
 { "success": true, "message": "Item removed from cart." }
@@ -242,6 +292,8 @@ Removes one product from cart.
 
 #### `DELETE /api/cart.php`
 Clears the whole cart.
+
+- **Sales Person support:** include `customer_id` query param.
 
 **Success response (200)**
 ```json
@@ -253,13 +305,16 @@ Clears the whole cart.
 #### `POST /api/checkout.php`
 Creates an order from cart items and clears the cart.
 
+- **Sales Person support:** include `customer_id` in request JSON (or query) to checkout cart for an assigned customer.
+
 **Success response (201)**
 ```json
 {
   "success": true,
   "message": "Checkout completed successfully.",
   "order_id": "ORD-20250101-0001",
-  "amount": 25000
+  "amount": 25000,
+  "pricing_type": 2
 }
 ```
 
@@ -282,7 +337,8 @@ Creates a direct order (without cart).
   "success": true,
   "message": "Order created successfully.",
   "order_id": "ORD-20250101-0002",
-  "amount": 32500
+  "amount": 32500,
+  "pricing_type": 2
 }
 ```
 
@@ -306,6 +362,7 @@ Fetches customer orders with pagination and filters.
       "id": "ORD-20250101-0002",
       "customer_id": 5,
       "customerName": "Acme Pvt Ltd",
+      "pricing_type": 2,
       "status": "Pending",
       "order_date": "2025-01-01 10:00:00",
       "grand_total": "32500.00"
@@ -329,6 +386,7 @@ Fetches one order with order items.
   "id": "ORD-20250101-0002",
   "customer_id": 5,
   "customerName": "Acme Pvt Ltd",
+  "pricing_type": 2,
   "status": "Pending",
   "items": [
     { "product_id": "PLY-001", "productName": "Marine Plywood", "quantity": 10, "unitPrice": "1500.00" }
@@ -350,7 +408,8 @@ Fetches invoices for the logged-in customer.
     "issue_date": "2025-01-02",
     "due_date": "2025-01-30",
     "grand_total": "32500.00",
-    "status": "Unpaid"
+    "status": "Unpaid",
+    "pricing_type": 2
   }
 ]
 ```
@@ -439,7 +498,9 @@ Lists customers assigned to logged-in sales representative.
     "contactPerson": "John Doe",
     "phone": "+91-9000000000",
     "email": "accounts@acme.com",
-    "outstandingBalance": "10000.00"
+    "outstandingBalance": "10000.00",
+    "pricing_type": 2,
+    "status": "Approved"
   }
 ]
 ```
@@ -516,7 +577,8 @@ Lists invoices for a single assigned customer.
     "due_date": "2025-01-30",
     "grand_total": "32500.00",
     "status": "Unpaid",
-    "customer_name": "Acme Pvt Ltd"
+    "customer_name": "Acme Pvt Ltd",
+    "pricing_type": 2
   }
 ]
 ```
@@ -535,8 +597,15 @@ Lists active products with stock quantity for sales users, including pagination/
       "id": "PLY-001",
       "name": "Marine Plywood",
       "category": "Plywood",
-      "price": "1500.00",
+      "price": 1500,
       "priceUnit": "sheet",
+      "pricing_type": 1,
+      "pricing_rates": {
+        "1": 1500,
+        "2": 1450,
+        "3": 1400,
+        "4": 1350
+      },
       "stock": 120
     }
   ],
