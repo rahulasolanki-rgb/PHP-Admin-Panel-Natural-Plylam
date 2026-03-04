@@ -6,7 +6,7 @@ $tally_config = [
     'port' => $company_info['tally_port'] ?? 9000,
     'company_name' => $company_info['tally_company'] ?? 'Natural Plylam (23-24)'
 ];
-$tally_logs = [['type' => 'Import', 'description' => 'Manual sync triggered.', 'timestamp' => '2024-08-01 10:05:00'], ['type' => 'Error', 'description' => 'Failed to connect.', 'timestamp' => '2024-07-30 11:00:00']];
+$tally_logs = get_tally_sync_logs($pdo);
 
 $message = null;
 if (isset($_SESSION['settings_message'])) {
@@ -98,7 +98,7 @@ if (isset($_SESSION['settings_message'])) {
                         <input type="text" name="tally_company" value="<?= htmlspecialchars($tally_config['company_name']) ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
                     <div class="flex justify-end gap-3">
-                        <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">Test Connection</button>
+                        <button type="submit" formaction="<?= BASE_PATH ?>/actions/test_tally_connection.php" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">Test Connection</button>
                         <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition-opacity">Save Config</button>
                     </div>
                  </form>
@@ -107,7 +107,7 @@ if (isset($_SESSION['settings_message'])) {
             <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Manual Sync</h3>
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Select the data you want to sync with Tally immediately.</p>
-                <form class="mt-4">
+                <form action="<?= BASE_PATH ?>/actions/sync_tally_data.php" method="POST" class="mt-4">
                     <fieldset class="space-y-3">
                         <legend class="sr-only">Data to sync</legend>
                         <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_customers" name="sync_data[]" type="checkbox" value="customers" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:bg-gray-700 dark:border-gray-600"></div><div class="ml-3 text-sm leading-6"><label for="sync_customers" class="font-medium text-gray-900 dark:text-gray-200">Customers</label></div></div>
@@ -116,7 +116,7 @@ if (isset($_SESSION['settings_message'])) {
                         <div class="relative flex items-start"><div class="flex h-6 items-center"><input id="sync_invoices" name="sync_data[]" type="checkbox" value="invoices" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:bg-gray-700 dark:border-gray-600"></div><div class="ml-3 text-sm leading-6"><label for="sync_invoices" class="font-medium text-gray-900 dark:text-gray-200">Invoices</label></div></div>
                     </fieldset>
                     <div class="mt-6 text-right">
-                        <button type="button" onclick="alert('Syncing selected data...')" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg shadow-sm hover:opacity-90">Sync Selected Data</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg shadow-sm hover:opacity-90">Sync Selected Data</button>
                     </div>
                 </form>
             </div>

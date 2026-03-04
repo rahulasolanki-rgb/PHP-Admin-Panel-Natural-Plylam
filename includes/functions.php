@@ -101,10 +101,10 @@ function get_company_info($pdo) {
             tally_port VARCHAR(10),
             tally_company VARCHAR(255)
         )");
-        
-        $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1");
-        $settings = $stmt->fetch();
-        
+
+        $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+        $settings = $stmt ? $stmt->fetch() : false;
+
         if ($settings) {
             return [
                 'name' => $settings['company_name'],
@@ -118,7 +118,7 @@ function get_company_info($pdo) {
             ];
         } else {
             // Seed default data if table is empty
-            $pdo->exec("INSERT INTO settings (id, company_name, gstin, phone, address, tally_ip, tally_port, tally_company) 
+            $pdo->exec("INSERT INTO settings (id, company_name, gstin, phone, address, tally_ip, tally_port, tally_company)
                         VALUES (1, 'Timber Inc.', '29AAAAA0000A1Z5', '9988776655', '123 Industrial Area, Bangalore, 560001', '192.168.1.100', '9000', 'Natural Plylam (23-24)')");
         }
     } catch (PDOException $e) {
@@ -135,6 +135,34 @@ function get_company_info($pdo) {
         'tally_port' => '9000',
         'tally_company' => 'Natural Plylam (23-24)'
     ];
+}
+
+function ensure_tally_sync_logs_table($pdo) {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS tally_sync_logs (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        type VARCHAR(50) NOT NULL,
+        description TEXT NOT NULL,
+        timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )");
+}
+
+function add_tally_sync_log($pdo, $type, $description) {
+    ensure_tally_sync_logs_table($pdo);
+
+    $stmt = $pdo->prepare("INSERT INTO tally_sync_logs (type, description) VALUES (?, ?)");
+    $stmt->execute([$type, $description]);
+}
+
+function get_tally_sync_logs($pdo, $limit = 20) {
+    ensure_tally_sync_logs_table($pdo);
+
+    $limit = (int)$limit;
+    if ($limit < 1) {
+        $limit = 20;
+    }
+
+    $stmt = $pdo->query("SELECT type, description, timestamp FROM tally_sync_logs ORDER BY timestamp DESC, id DESC LIMIT {$limit}");
+    return $stmt ? $stmt->fetchAll() : [];
 }
 
 function get_notifications($pdo) {
