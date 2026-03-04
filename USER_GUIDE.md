@@ -44,7 +44,7 @@ The admin panel is designed to be intuitive. After logging in, you will see the 
 The Dashboard provides a high-level overview of your business at a glance.
 
 -   **Statistic Cards:** Show key real-time metrics like Total Sales, New Orders, Low Stock items, and Pending Approvals.
--   **Sales Overview:** A bar chart showing your sales trends.
+-   **Top Selling Products & Outstanding Payments:** report widgets showing product movement and due collections.
 -   **Recent Orders:** A list of the most recent orders placed.
 
 ### 3.2. Managing Customers (Partners)
@@ -81,7 +81,7 @@ Here you can manage your entire product catalog.
 Process customer orders from creation to completion.
 
 **The Order Lifecycle:**
-`Created` -> `Accepted` -> `Approved` -> `Invoiced` -> `Dispatched` -> `Completed`
+`Created` -> `Approved` -> `Invoiced` -> `Dispatched` -> `Completed`
 
 **Key Actions:**
 

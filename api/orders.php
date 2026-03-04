@@ -1,6 +1,7 @@
 <?php
 require_once 'auth_middleware.php';
 require_once 'order_service.php';
+require_once '../includes/functions.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $stmt_items = $pdo->prepare('SELECT product_id, productName, quantity, unitPrice FROM order_items WHERE order_id = ?');
             $stmt_items->execute([$order_id]);
             $order['items'] = $stmt_items->fetchAll();
+            $order['images'] = get_order_images($pdo, $order_id);
 
             echo json_encode($order);
             exit;
@@ -121,6 +123,52 @@ $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customers c ON c
         echo json_encode(['success' => false, 'message' => 'Failed to fetch orders.']);
     }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_GET['action'] ?? '';
+
+    if ($action === 'upload_image') {
+        $order_id = trim($_POST['order_id'] ?? '');
+
+        if ($order_id === '' || !isset($_FILES['image'])) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'order_id and image are required.']);
+            exit;
+        }
+
+        try {
+            $stmt = $pdo->prepare('SELECT id, customer_id, sales_person_id FROM orders WHERE id = ?');
+            $stmt->execute([$order_id]);
+            $order = $stmt->fetch();
+
+            if (!$order) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Order not found.']);
+                exit;
+            }
+
+            $is_owner = ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && (int)$order['customer_id'] === (int)$user['customer_id'];
+            $is_sales_owner = $user['role'] === 'Sales Person' && (int)$order['sales_person_id'] === (int)$user['id'];
+            $is_admin = in_array($user['role'], ['Super Admin', 'Admin / Owner', 'Manager'], true);
+
+            if (!$is_owner && !$is_sales_owner && !$is_admin) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $image_path = add_order_image($pdo, $order_id, (int)$user['id'], $_FILES['image']);
+            echo json_encode(['success' => true, 'message' => 'Image uploaded successfully.', 'image_path' => $image_path]);
+            exit;
+        } catch (RuntimeException $e) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+            exit;
+        } catch (Throwable $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Failed to upload image.']);
+            exit;
+        }
+    }
+
     if ($user['role'] !== 'Customer' && $user['role'] !== 'Sub-user') {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Only customers can create orders.']);

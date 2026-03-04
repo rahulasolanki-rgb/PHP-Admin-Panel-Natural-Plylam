@@ -1,6 +1,6 @@
 <?php
 // --- PHP Logic for this page ---
-$all_statuses = ['All', 'Created', 'Accepted', 'Approved', 'Invoiced', 'Dispatched', 'Completed', 'Cancelled'];
+$all_statuses = ['All', 'Created', 'Approved', 'Invoiced', 'Dispatched', 'Completed', 'Cancelled'];
 
 // Filters
 $filters = [
@@ -101,7 +101,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                 <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Customer:</span> <?= htmlspecialchars($order['customerName']) ?></p>
                 <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Date:</span> <?= date('d M, Y', strtotime($order['order_date'])) ?></p>
                 <p class="text-gray-900 font-semibold dark:text-gray-100"><span class="font-medium">Amount:</span> ₹<?= number_format($order['amount']) ?></p>
-                <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Pricing:</span> Rate <?= (int)($order['pricing_type'] ?? 1) ?></p>
+                <p class="text-gray-700 dark:text-gray-300"><span class="font-medium">Pricing:</span> <?= get_pricing_type_label($order['pricing_type'] ?? 1) ?></p>
             </div>
 
             <div class="mt-3">
@@ -132,7 +132,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200"><?= htmlspecialchars($order['customerName']) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"><?= date('d M, Y', strtotime($order['order_date'])) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800 dark:text-gray-200">₹<?= number_format($order['amount']) ?></td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">Rate <?= (int)($order['pricing_type'] ?? 1) ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><?= get_pricing_type_label($order['pricing_type'] ?? 1) ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
                         <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?= get_order_status_class($order['status']) ?>">
                             <?= htmlspecialchars($order['status']) ?>
@@ -180,7 +180,7 @@ $paginated_orders = array_slice($all_orders, $offset, $items_per_page);
                         <option value="">Select a customer</option>
                         <?php foreach($customers as $customer): ?>
                         <?php if (($customer['status'] ?? '') === 'Approved'): ?>
-                        <option value="<?= $customer['id'] ?>"><?= htmlspecialchars($customer['name']) ?> (Rate <?= (int)($customer['pricing_type'] ?? 1) ?>)</option>
+                        <option value="<?= $customer['id'] ?>"><?= htmlspecialchars($customer['name']) ?> (<?= get_pricing_type_label($customer['pricing_type'] ?? 1) ?>)</option>
                         <?php endif; ?>
                         <?php endforeach; ?>
                     </select>

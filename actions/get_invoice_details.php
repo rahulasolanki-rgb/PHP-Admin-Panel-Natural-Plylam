@@ -56,7 +56,7 @@ $company_info = get_company_info($pdo);
         <div class="text-right dark:text-gray-300">
             <p><span class="font-bold dark:text-gray-200">Issue Date:</span> <?= date('d M, Y', strtotime($invoice['issue_date'])) ?></p>
             <p><span class="font-bold dark:text-gray-200">Due Date:</span> <?= date('d M, Y', strtotime($invoice['due_date'])) ?></p>
-            <p><span class="font-bold dark:text-gray-200">Pricing Type:</span> Rate <?= (int)($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
+            <p><span class="font-bold dark:text-gray-200">Pricing Type:</span> <?= get_pricing_type_label($invoice['pricing_type'] ?: $invoice['order_pricing_type']) ?></p>
         </div>
     </div>
     <!-- Items Table -->

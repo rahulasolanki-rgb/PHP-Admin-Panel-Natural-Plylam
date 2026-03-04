@@ -20,11 +20,11 @@ if (!$order_id) {
 $pdo = pdo_connect_mysql();
 $order = get_order_details($pdo, $order_id);
 $customer = get_customer_by_name($pdo, $order['customerName']);
+$order_images = get_order_images($pdo, $order_id);
 $current_user = $_SESSION['user'];
 
 // Permission checks for actions
-$can_accept = ($order['status'] == 'Created' && in_array($current_user['role'], ['Sales Person', 'Manager', 'Super Admin']));
-$can_approve = ($order['status'] == 'Accepted' && in_array($current_user['role'], ['Manager', 'Super Admin']));
+$can_approve = ($order['status'] == 'Created' && in_array($current_user['role'], ['Sales Person', 'Manager', 'Super Admin']));
 $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role'], ['Manager', 'Super Admin']));
 
 ?>
@@ -48,7 +48,7 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
         <div class="text-right">
              <p><span class="font-bold">Date:</span> <?= date('d M, Y', strtotime($order['order_date'])) ?></p>
              <p><span class="font-bold">Status:</span> <span class="font-semibold px-2 py-1 rounded-full <?= get_order_status_class($order['status']) ?>"><?= htmlspecialchars($order['status']) ?></span></p>
-             <p><span class="font-bold">Pricing Type:</span> Rate <?= (int)($order['pricing_type'] ?? 1) ?></p>
+             <p><span class="font-bold">Pricing Type:</span> <?= get_pricing_type_label($order['pricing_type'] ?? 1) ?></p>
         </div>
     </div>
     <div class="mt-6">
@@ -78,12 +78,36 @@ $can_invoice = ($order['status'] == 'Approved' && in_array($current_user['role']
             <p class="text-lg font-bold dark:text-gray-100">Total: ₹<?= number_format($order['amount']) ?></p>
         </div>
     </div>
+
+    <div class="mt-8 border-t pt-5 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-3">
+            <h4 class="text-base font-bold text-gray-800 dark:text-gray-100">Order Images</h4>
+        </div>
+
+        <form action="<?= BASE_PATH ?>/actions/upload_order_image.php" method="POST" enctype="multipart/form-data" class="mb-4 flex flex-wrap items-center gap-3">
+            <input type="hidden" name="order_id" value="<?= htmlspecialchars($order['id']) ?>">
+            <input type="file" name="image" accept="image/*" required class="text-sm text-gray-700 dark:text-gray-300">
+            <button type="submit" class="px-3 py-2 text-sm font-medium text-white bg-primary rounded-lg">Upload Image</button>
+        </form>
+
+        <?php if (empty($order_images)): ?>
+            <p class="text-sm text-gray-500 dark:text-gray-400">No images uploaded for this order yet.</p>
+        <?php else: ?>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <?php foreach($order_images as $img): ?>
+                    <a href="<?= BASE_PATH ?>/<?= htmlspecialchars($img['image_path']) ?>" target="_blank" class="block border rounded-lg overflow-hidden dark:border-gray-700">
+                        <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($img['image_path']) ?>" alt="Order image" class="w-full h-28 object-cover">
+                        <div class="px-2 py-1 bg-gray-50 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            <?= htmlspecialchars($img['uploaded_by_name'] ?: 'User') ?>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>
 <!-- Modal Footer -->
 <div class="p-4 bg-gray-50 border-t flex flex-wrap justify-end gap-3 dark:bg-gray-800/50 dark:border-gray-700">
-    <?php if ($can_accept): ?>
-        <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Accepted" class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg">Accept Order</a>
-    <?php endif; ?>
     <?php if ($can_approve): ?>
         <a href="<?= BASE_PATH ?>/actions/update_order_status.php?id=<?= $order['id'] ?>&status=Approved" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg">Approve Order</a>
     <?php endif; ?>

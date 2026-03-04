@@ -43,7 +43,7 @@ To provide customers with a self-service portal to manage their orders, browse p
 5.  **Order History & Tracking:**
     -   View a list of all past and present orders for their company.
     -   Tap an order to see its detailed status, items, and total amount.
-    -   A visual timeline shows the order's progress (Created -> Accepted -> Approved -> Dispatched -> Completed).
+    -   A visual timeline shows the order's progress (Created -> Approved -> Dispatched -> Completed).
 
 6.  **Payment & Invoice Status:**
     -   View a list of all invoices with their status ('Paid', 'Due', 'Overdue').

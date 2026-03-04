@@ -1,5 +1,6 @@
 <?php
 require_once 'auth_middleware.php';
+require_once '../includes/functions.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
@@ -26,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt_notes = $pdo->prepare('SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY created_at DESC');
         $stmt_notes->execute([$customer_id]);
         $customer['notes'] = $stmt_notes->fetchAll();
+        $customer['images'] = get_customer_images($pdo, (int)$customer_id);
 
         echo json_encode($customer);
     } elseif (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $action === 'me') {
@@ -36,13 +38,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt_users = $pdo->prepare("SELECT id, name, email, phone, role, status FROM users WHERE customer_id = ? AND role IN ('Customer', 'Sub-user')");
         $stmt_users->execute([$user['customer_id']]);
         $profile['users'] = $stmt_users->fetchAll();
+        $profile['images'] = get_customer_images($pdo, (int)$user['customer_id']);
 
         echo json_encode($profile);
     } else {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Forbidden or invalid request.']);
     }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'upload_image') {
+    if (!in_array($user['role'], ['Customer', 'Sub-user', 'Sales Person', 'Super Admin', 'Admin / Owner', 'Manager'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Forbidden']);
+        exit;
+    }
+
+    $target_customer_id = (int)($_POST['customer_id'] ?? ($user['customer_id'] ?? 0));
+    if ($target_customer_id <= 0 || !isset($_FILES['image'])) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'customer_id and image are required.']);
+        exit;
+    }
+
+    try {
+        $stmt = $pdo->prepare('SELECT id, sales_person_id FROM customers WHERE id = ?');
+        $stmt->execute([$target_customer_id]);
+        $customer = $stmt->fetch();
+
+        if (!$customer) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Customer not found.']);
+            exit;
+        }
+
+        $is_customer_owner = in_array($user['role'], ['Customer', 'Sub-user'], true) && (int)$target_customer_id === (int)($user['customer_id'] ?? 0);
+        $is_sales_owner = $user['role'] === 'Sales Person' && (int)$customer['sales_person_id'] === (int)$user['id'];
+        $is_admin = in_array($user['role'], ['Super Admin', 'Admin / Owner', 'Manager'], true);
+
+        if (!$is_customer_owner && !$is_sales_owner && !$is_admin) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Forbidden']);
+            exit;
+        }
+
+        $image_path = add_customer_image($pdo, $target_customer_id, (int)$user['id'], $_FILES['image']);
+        echo json_encode(['success' => true, 'message' => 'Image uploaded successfully.', 'image_path' => $image_path]);
+    } catch (RuntimeException $e) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Failed to upload image.']);
+    }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add_note') {
+
     if ($user['role'] !== 'Sales Person') {
         http_response_code(403);
         exit;

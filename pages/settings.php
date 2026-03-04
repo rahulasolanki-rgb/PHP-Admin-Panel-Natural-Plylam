@@ -57,6 +57,24 @@ if (isset($_SESSION['settings_message'])) {
                     </div>
                 </form>
             </div>
+
+
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Pricing Tier Labels</h3>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Set custom names for pricing tiers used across customers, orders, invoices, and products.</p>
+                <form action="<?= BASE_PATH ?>/actions/save_settings.php" method="POST" class="mt-4 space-y-4">
+                    <input type="hidden" name="type" value="pricing_labels">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tier 1 Label</label><input type="text" name="pricing_label_1" maxlength="50" value="<?= htmlspecialchars($company_info['pricing_labels'][1] ?? 'Retail') ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                        <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tier 2 Label</label><input type="text" name="pricing_label_2" maxlength="50" value="<?= htmlspecialchars($company_info['pricing_labels'][2] ?? 'Bulk') ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                        <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tier 3 Label</label><input type="text" name="pricing_label_3" maxlength="50" value="<?= htmlspecialchars($company_info['pricing_labels'][3] ?? 'Wholesale') ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                        <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tier 4 Label</label><input type="text" name="pricing_label_4" maxlength="50" value="<?= htmlspecialchars($company_info['pricing_labels'][4] ?? 'Distributor') ?>" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></div>
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition-opacity">Save Pricing Labels</button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- Security Settings Panel -->

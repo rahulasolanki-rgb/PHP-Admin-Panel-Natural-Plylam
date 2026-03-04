@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS `timber_db`;
 USE `timber_db`;
 
 -- Drop tables if they exist to start fresh
-DROP TABLE IF EXISTS `activity_logs`, `password_resets`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_items`, `orders`, `cart_items`, `products`, `customers`, `users`, `categories`;
+DROP TABLE IF EXISTS `activity_logs`, `password_resets`, `api_tokens`, `customer_notes`, `inventory_logs`, `invoice_items`, `invoices`, `order_images`, `order_items`, `orders`, `cart_items`, `product_images`, `products`, `customer_images`, `customers`, `users`, `categories`, `settings`;
 
 -- users: Stores login information for staff and customers.
 CREATE TABLE `users` (
@@ -62,8 +62,18 @@ CREATE TABLE `products` (
   `priceUnit` VARCHAR(20),
   `gstRate` INT,
   `reorderLevel` INT DEFAULT 10,
+  `primary_image_path` VARCHAR(255) NULL DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`)
+);
+
+-- product_images: Stores additional gallery images for products.
+CREATE TABLE `product_images` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `product_id` VARCHAR(50) NOT NULL,
+  `image_path` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE CASCADE
 );
 
 -- orders: Stores customer orders.
@@ -73,7 +83,7 @@ CREATE TABLE `orders` (
   `customerName` VARCHAR(255),
   `order_date` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `amount` DECIMAL(12, 2),
-  `status` ENUM('Created', 'Accepted', 'Approved', 'Invoiced', 'Dispatched', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Created',
+  `status` ENUM('Created', 'Approved', 'Invoiced', 'Dispatched', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Created',
   `paymentStatus` ENUM('Credit', 'Paid') NOT NULL DEFAULT 'Credit',
   `sales_person_id` INT,
   `salesPerson` VARCHAR(100),
@@ -92,6 +102,29 @@ CREATE TABLE `order_items` (
   `unitPrice` DECIMAL(10, 2),
   FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`),
   FOREIGN KEY (`product_id`) REFERENCES `products`(`id`)
+);
+
+
+-- order_images: Stores images uploaded for orders by admins/sales/customers.
+CREATE TABLE `order_images` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `order_id` VARCHAR(50) NOT NULL,
+  `uploaded_by` INT,
+  `image_path` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`uploaded_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+);
+
+-- customer_images: Stores images uploaded by/for customers.
+CREATE TABLE `customer_images` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `customer_id` INT NOT NULL,
+  `uploaded_by` INT,
+  `image_path` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`uploaded_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 );
 
 -- cart_items: Stores mobile cart lines for customer users.
@@ -189,9 +222,32 @@ CREATE TABLE `activity_logs` (
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
 );
 
+
+-- settings: Stores company, integrations, and pricing label configuration.
+CREATE TABLE `settings` (
+  `id` INT PRIMARY KEY DEFAULT 1,
+  `company_name` VARCHAR(255),
+  `gstin` VARCHAR(20),
+  `phone` VARCHAR(20),
+  `address` TEXT,
+  `logo_url` VARCHAR(255),
+  `tally_ip` VARCHAR(50),
+  `tally_port` VARCHAR(10),
+  `tally_company` VARCHAR(255),
+  `pricing_label_1` VARCHAR(50) NOT NULL DEFAULT 'Retail',
+  `pricing_label_2` VARCHAR(50) NOT NULL DEFAULT 'Bulk',
+  `pricing_label_3` VARCHAR(50) NOT NULL DEFAULT 'Wholesale',
+  `pricing_label_4` VARCHAR(50) NOT NULL DEFAULT 'Distributor'
+);
+
 -- --- Insert Demo Data ---
 
 -- Hashed password for 'password123' is '$2y$10$9G2p1H1gL6mJ5Z9eZ4X.L.jF3n8bN6P/a3yY0z8x7t.R4P0lO3wIe'
+
+-- Create Settings
+INSERT INTO `settings` (`id`, `company_name`, `gstin`, `phone`, `address`, `logo_url`, `tally_ip`, `tally_port`, `tally_company`, `pricing_label_1`, `pricing_label_2`, `pricing_label_3`, `pricing_label_4`) VALUES
+(1, 'Timber Inc.', '29AAAAA0000A1Z5', '9988776655', '123 Industrial Area, Bangalore, 560001', '', '192.168.1.100', '9000', 'Natural Plylam (23-24)', 'Retail', 'Bulk', 'Wholesale', 'Distributor');
+
 -- Create Users
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `phone`, `role`, `status`) VALUES
 (1, 'Admin User', 'admin@timberinc.com', '$2y$10$9G2p1H1gL6mJ5Z9eZ4X.L.jF3n8bN6P/a3yY0z8x7t.R4P0lO3wIe', '9876543210', 'Super Admin', 'Active'),
@@ -216,11 +272,11 @@ INSERT INTO `categories` (`id`, `name`) VALUES
 (3, 'Veneer');
 
 -- Create Products
-INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `price_tier_1`, `price_tier_2`, `price_tier_3`, `price_tier_4`, `status`, `priceUnit`, `gstRate`, `reorderLevel`) VALUES
-('PLY-001', '18mm Gurjan Plywood (8x4)', 1, 150, 2200.00, 2200.00, 2150.00, 2100.00, 2050.00, 'Active', 'per piece', 18, 20),
-('PLY-002', '12mm Commercial Plywood', 1, 8, 1400.00, 1400.00, 1375.00, 1350.00, 1325.00, 'Active', 'per piece', 18, 10),
-('TIM-001', 'Teak Wood (CFT)', 2, 50, 4500.00, 4500.00, 4425.00, 4350.00, 4275.00, 'Active', 'per cft', 18, 5),
-('VEN-001', 'Natural Oak Veneer', 3, 300, 80.00, 80.00, 78.00, 76.00, 74.00, 'Active', 'per sqft', 12, 50);
+INSERT INTO `products` (`id`, `name`, `category_id`, `stock`, `price`, `price_tier_1`, `price_tier_2`, `price_tier_3`, `price_tier_4`, `status`, `priceUnit`, `gstRate`, `reorderLevel`, `primary_image_path`) VALUES
+('PLY-001', '18mm Gurjan Plywood (8x4)', 1, 150, 2200.00, 2200.00, 2150.00, 2100.00, 2050.00, 'Active', 'per piece', 18, 20, NULL),
+('PLY-002', '12mm Commercial Plywood', 1, 8, 1400.00, 1400.00, 1375.00, 1350.00, 1325.00, 'Active', 'per piece', 18, 10, NULL),
+('TIM-001', 'Teak Wood (CFT)', 2, 50, 4500.00, 4500.00, 4425.00, 4350.00, 4275.00, 'Active', 'per cft', 18, 5, NULL),
+('VEN-001', 'Natural Oak Veneer', 3, 300, 80.00, 80.00, 78.00, 76.00, 74.00, 'Active', 'per sqft', 12, 50, NULL);
 
 -- Create Orders
 INSERT INTO `orders` (`id`, `customer_id`, `customerName`, `order_date`, `amount`, `status`, `paymentStatus`, `sales_person_id`, `salesPerson`, `pricing_type`) VALUES

@@ -16,8 +16,7 @@ $pdo = pdo_connect_mysql();
 if ($order_id && $new_status) {
     // Permission checks
     $can_process = false;
-    if ($new_status == 'Accepted' && in_array($current_user['role'], ['Sales Person', 'Manager', 'Super Admin'])) $can_process = true;
-    if ($new_status == 'Approved' && in_array($current_user['role'], ['Manager', 'Super Admin'])) $can_process = true;
+    if ($new_status == 'Approved' && in_array($current_user['role'], ['Sales Person', 'Manager', 'Super Admin'])) $can_process = true;
     if ($new_status == 'Invoiced' && in_array($current_user['role'], ['Manager', 'Super Admin'])) $can_process = true;
     
     if ($can_process) {

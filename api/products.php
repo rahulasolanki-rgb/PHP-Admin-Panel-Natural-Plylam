@@ -1,10 +1,12 @@
 <?php
 require_once 'auth_middleware.php';
 require_once 'order_service.php';
+require_once '../includes/functions.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
 $pdo = pdo_connect_mysql();
+ensure_product_media_schema($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -98,6 +100,8 @@ try {
                 '3' => (float)$product['price_tier_3'],
                 '4' => (float)$product['price_tier_4'],
             ],
+            'primary_image' => (string)($product['primary_image_path'] ?? ''),
+            'images' => get_product_images($pdo, $product['id']),
         ];
 
         if ($user['role'] === 'Sales Person') {

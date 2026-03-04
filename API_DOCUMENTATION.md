@@ -286,6 +286,19 @@ Creates a direct order (without cart).
 }
 ```
 
+
+#### `POST /api/orders.php?action=upload_image`
+Uploads an image for an existing order (customer owner, assigned sales rep, or admin roles).
+
+- **Request Body:** `multipart/form-data`
+  - `order_id` (required)
+  - `image` (required, JPG/PNG/WEBP, max 5MB)
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Image uploaded successfully.", "image_path": "uploads/order-images/img_abc123.jpg" }
+```
+
 #### `GET /api/orders.php`
 Fetches customer orders with pagination and filters.
 
@@ -332,6 +345,9 @@ Fetches one order with order items.
   "status": "Pending",
   "items": [
     { "product_id": "PLY-001", "productName": "Marine Plywood", "quantity": 10, "unitPrice": "1500.00" }
+  ],
+  "images": [
+    { "id": 1, "image_path": "uploads/order-images/img_abc123.jpg", "uploaded_by_name": "Customer User", "created_at": "2026-03-04 10:00:00" }
   ]
 }
 ```
@@ -370,6 +386,9 @@ Fetches customer profile and linked customer users.
   "email": "accounts@acme.com",
   "users": [
     { "id": 12, "name": "John Doe", "email": "customer@example.com", "phone": "+91-9000000000", "role": "Customer", "status": "Active" }
+  ],
+  "images": [
+    { "id": 2, "image_path": "uploads/customer-images/img_xyz789.png", "uploaded_by_name": "John Doe", "created_at": "2026-03-04 10:05:00" }
   ]
 }
 ```
@@ -417,6 +436,19 @@ Creates sub-user under primary customer account.
 **Success response (200)**
 ```json
 { "success": true, "message": "Sub-user created successfully." }
+```
+
+
+#### `POST /api/customers.php?action=upload_image`
+Uploads an image for a customer profile.
+
+- **Request Body:** `multipart/form-data`
+  - `image` (required, JPG/PNG/WEBP, max 5MB)
+  - `customer_id` (optional for customer/sub-user; required for sales/admin)
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Image uploaded successfully.", "image_path": "uploads/customer-images/img_xyz789.png" }
 ```
 
 ---
@@ -537,7 +569,9 @@ Lists active products with stock quantity for sales users, including pagination/
       "category": "Plywood",
       "price": "1500.00",
       "priceUnit": "sheet",
-      "stock": 120
+      "stock": 120,
+      "primary_image": "",
+      "images": []
     }
   ],
   "pagination": {
