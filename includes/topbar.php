@@ -1,5 +1,6 @@
 <?php
 $current_page_title = get_page_title($page);
+$show_topbar_title = should_show_topbar_title($page);
 ?>
 <!-- TopAppBar -->
 <div class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 dark-surface-soft dark:border-slate-700">
@@ -11,8 +12,10 @@ $current_page_title = get_page_title($page);
       </button>
     </div>
     
-    <!-- Centered Title -->
-    <h2 class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg font-bold leading-tight tracking-[-0.015em] text-gray-900 dark:text-gray-100"><?= htmlspecialchars($current_page_title) ?></h2>
+    <?php if ($show_topbar_title): ?>
+      <!-- Centered Title -->
+      <h2 class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg font-bold leading-tight tracking-[-0.015em] text-gray-900 dark:text-gray-100"><?= htmlspecialchars($current_page_title) ?></h2>
+    <?php endif; ?>
     
     <!-- Right side -->
     <div class="flex items-center justify-end">

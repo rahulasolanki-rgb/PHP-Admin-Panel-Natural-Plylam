@@ -13,15 +13,19 @@ $total_outstanding = array_reduce($all_customers, fn($sum, $c) => $sum + $c['out
 $active_dealers = count(array_filter($all_customers, fn($c) => $c['status'] === 'Approved' && $c['type'] === 'Dealer'));
 
 // Pagination
-$page = isset($_GET['p']) ? (int)$_GET['p'] : 1;
+$current_pagination_page = isset($_GET['p']) ? (int)$_GET['p'] : 1;
 $items_per_page = 5;
 $total_items = count($all_customers);
 $total_pages = ceil($total_items / $items_per_page);
-$offset = ($page - 1) * $items_per_page;
+$offset = ($current_pagination_page - 1) * $items_per_page;
 $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
 
 ?>
 <div class="max-w-4xl mx-auto pb-24 lg:pb-8">
+  <div class="px-4 pt-4 pb-2">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Partners</h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400">Manage dealers, retailers, and outstanding balances.</p>
+  </div>
   <!-- Stats Overview -->
   <div class="flex flex-wrap gap-4 p-4">
     <div class="flex min-w-[158px] flex-1 flex-col gap-2 rounded-xl p-5 border border-gray-200 bg-white shadow-sm dark:bg-gray-800 dark:border-gray-700">
@@ -73,9 +77,9 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
    <!-- Pagination -->
   <?php if ($total_pages > 1): ?>
     <div class="flex items-center justify-between mt-6 px-4">
-        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $page - 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 <?= $page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
-        <span class="text-sm text-gray-700 dark:text-gray-300">Page <span class="font-semibold"><?= $page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
-        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $page + 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 <?= $page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= max(1, $current_pagination_page - 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 <?= $current_pagination_page <= 1 ? 'opacity-50 cursor-not-allowed' : '' ?>">Previous</a>
+        <span class="text-sm text-gray-700 dark:text-gray-300">Page <span class="font-semibold"><?= $current_pagination_page ?></span> of <span class="font-semibold"><?= $total_pages ?></span></span>
+        <a href="<?= BASE_PATH ?>/index.php?page=customers&filter=<?= $filter ?>&p=<?= min($total_pages, $current_pagination_page + 1) ?>" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 <?= $current_pagination_page >= $total_pages ? 'opacity-50 cursor-not-allowed' : '' ?>">Next</a>
     </div>
   <?php endif; ?>
 </div>

@@ -54,6 +54,12 @@ function get_page_title($page_id) {
     return 'Dashboard';
 }
 
+function should_show_topbar_title($page_id) {
+    $pages_with_custom_header = ['customers'];
+
+    return !in_array($page_id, $pages_with_custom_header, true);
+}
+
 function get_notification_details($type) {
     switch ($type) {
         case 'new_order':
