@@ -8,12 +8,20 @@ $categories = array_merge(['All'], $category_names);
 $active_category = $_GET['category'] ?? 'All';
 
 $filtered_products = $all_products;
+$product_message = $_SESSION['product_message'] ?? null;
+unset($_SESSION['product_message']);
+
 if ($active_category !== 'All') {
     $filtered_products = array_filter($all_products, fn($p) => $p['categoryName'] === $active_category);
 }
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <?php if ($product_message): ?>
+        <div class="mb-4 rounded-lg border px-4 py-3 text-sm <?= ($product_message['type'] ?? '') === 'success' ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200' : 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200' ?>">
+            <?= htmlspecialchars($product_message['text'] ?? '') ?>
+        </div>
+    <?php endif; ?>
     <!-- Header -->
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
         <div>
