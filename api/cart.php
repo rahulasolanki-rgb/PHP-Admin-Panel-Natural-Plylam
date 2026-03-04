@@ -5,15 +5,67 @@ header('Content-Type: application/json');
 $user = authenticate_request();
 $pdo = pdo_connect_mysql();
 
-if ($user['role'] !== 'Customer' && $user['role'] !== 'Sub-user') {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Only customers can access cart.']);
-    exit;
+function resolve_cart_user_context(PDO $pdo, array $user): array {
+    $is_customer = $user['role'] === 'Customer' || $user['role'] === 'Sub-user';
+    $is_sales_person = $user['role'] === 'Sales Person';
+
+    if ($is_customer) {
+        return [
+            'user_id' => (int)$user['id'],
+            'customer_id' => (int)$user['customer_id'],
+        ];
+    }
+
+    if (!$is_sales_person) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Only customers and sales persons can access cart.']);
+        exit;
+    }
+
+    $customer_id = (int)($_GET['customer_id'] ?? 0);
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+        if ($customer_id === 0) {
+            $customer_id = (int)($payload['customer_id'] ?? 0);
+        }
+    }
+
+    if ($customer_id <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'customer_id is required for sales person cart access.']);
+        exit;
+    }
+
+    $stmt_customer = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
+    $stmt_customer->execute([$customer_id, $user['id']]);
+    if (!$stmt_customer->fetch()) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Customer is not assigned to this sales person.']);
+        exit;
+    }
+
+    $stmt_cart_user = $pdo->prepare("SELECT id FROM users WHERE customer_id = ? AND role = 'Customer' ORDER BY id ASC LIMIT 1");
+    $stmt_cart_user->execute([$customer_id]);
+    $cart_user_id = (int)$stmt_cart_user->fetchColumn();
+
+    if ($cart_user_id <= 0) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Customer login not found for cart operations.']);
+        exit;
+    }
+
+    return [
+        'user_id' => $cart_user_id,
+        'customer_id' => $customer_id,
+    ];
 }
+
+$cart_context = resolve_cart_user_context($pdo, $user);
+$cart_user_id = $cart_context['user_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $stmt = $pdo->prepare('SELECT ci.product_id, p.name, p.price, ci.quantity, (p.price * ci.quantity) AS line_total FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.user_id = ? ORDER BY ci.id DESC');
-    $stmt->execute([$user['id']]);
+    $stmt->execute([$cart_user_id]);
     $items = $stmt->fetchAll();
 
     $total = 0;
@@ -45,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $stmt = $pdo->prepare('INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = VALUES(quantity)');
-    $stmt->execute([$user['id'], $product_id, $quantity]);
+    $stmt->execute([$cart_user_id, $product_id, $quantity]);
 
     echo json_encode(['success' => true, 'message' => 'Cart updated successfully.']);
     exit;
@@ -56,13 +108,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
 
     if ($product_id) {
         $stmt = $pdo->prepare('DELETE FROM cart_items WHERE user_id = ? AND product_id = ?');
-        $stmt->execute([$user['id'], $product_id]);
+        $stmt->execute([$cart_user_id, $product_id]);
         echo json_encode(['success' => true, 'message' => 'Item removed from cart.']);
         exit;
     }
 
     $stmt = $pdo->prepare('DELETE FROM cart_items WHERE user_id = ?');
-    $stmt->execute([$user['id']]);
+    $stmt->execute([$cart_user_id]);
     echo json_encode(['success' => true, 'message' => 'Cart cleared.']);
     exit;
 }
