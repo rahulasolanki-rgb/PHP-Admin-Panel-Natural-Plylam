@@ -75,7 +75,7 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $pdo->prepare("SELECT ci.product_id, p.name, p.{$price_column} AS price, ci.quantity, (p.{$price_column} * ci.quantity) AS line_total FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.user_id = ? ORDER BY ci.id DESC");
+    $stmt = $pdo->prepare("SELECT ci.product_id, p.priceUnit, p.name, p.{$price_column} AS price, ci.quantity, (p.{$price_column} * ci.quantity) AS line_total FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.user_id = ? ORDER BY ci.id DESC");
     $stmt->execute([$cart_user_id]);
     $items = $stmt->fetchAll();
 
