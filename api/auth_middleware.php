@@ -25,7 +25,7 @@ function authenticate_request() {
     }
 
     $pdo = pdo_connect_mysql();
-$stmt = $pdo->prepare("SELECT u.*, c.status AS customer_status, c.pricing_type, c.address,c.Name as businessName, c.contactPerson FROM users u JOIN api_tokens at ON u.id = at.user_id LEFT JOIN customers c ON c.id = u.customer_id WHERE at.token = ? AND (at.expires_at IS NULL OR at.expires_at > NOW())");
+$stmt = $pdo->prepare("SELECT u.*, c.status AS customer_status, c.pricing_type, c.address,c.Name as businessName, c.contactPerson, c.gstin FROM users u JOIN api_tokens at ON u.id = at.user_id LEFT JOIN customers c ON c.id = u.customer_id WHERE at.token = ? AND (at.expires_at IS NULL OR at.expires_at > NOW())");
     $stmt->execute([$token]);
     $user = $stmt->fetch();
 
