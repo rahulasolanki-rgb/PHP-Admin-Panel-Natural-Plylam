@@ -184,9 +184,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $phone = $payload['phone'] ?? null;
         $email = $payload['email'] ?? null;
         $address = $payload['address'] ?? null;
+        $gstin = $payload['gstin'] ?? null;
 
-        $stmt = $pdo->prepare('UPDATE customers SET contactPerson = COALESCE(?, contactPerson), phone = COALESCE(?, phone), email = COALESCE(?, email), address = COALESCE(?, address) WHERE id = ?');
-        $stmt->execute([$contactPerson, $phone, $email, $address, $user['customer_id']]);
+        $stmt = $pdo->prepare('UPDATE customers SET contactPerson = COALESCE(?, contactPerson), phone = COALESCE(?, phone), email = COALESCE(?, email), address = COALESCE(?, address), gstin = COALESCE(?, gstin) WHERE id = ?');
+        $stmt->execute([$contactPerson, $phone, $email, $address, $gstin, $user['customer_id']]);
 
         $stmt_user = $pdo->prepare('UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ?');
         $stmt_user->execute([$payload['name'] ?? null, $phone, $user['id']]);
