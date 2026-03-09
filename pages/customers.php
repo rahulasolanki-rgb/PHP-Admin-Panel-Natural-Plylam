@@ -100,12 +100,22 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="gstin" class="block text-sm font-medium text-gray-700 dark:text-gray-300">GSTIN</label>
-                        <input type="text" name="gstin" id="gstin" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <div class="relative mt-1">
+                            <input type="text" name="gstin" id="gstin" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <button type="button" id="verify-gstin-btn" class="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-semibold text-primary">Verify</button>
+                        </div>
+                         <div id="gstin-spinner" class="hidden items-center mt-2 text-sm text-gray-500 dark:text-gray-400"><svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Verifying...</div>
+                        <p id="gstin-status" class="mt-1 text-xs"></p>
                     </div>
                     <div>
                         <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Business Name*</label>
                         <input type="text" name="name" id="name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
+                </div>
+
+                <div>
+                    <label for="legalName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Legal Name</label>
+                    <input type="text" name="legalName" id="legalName" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                 </div>
                  <div>
                     <label for="address" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Address</label>
@@ -126,7 +136,7 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
                     <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address*</label>
                     <input type="email" name="email" id="email" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                 </div>
-                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                      <div>
                         <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Partner Type</label>
                         <select name="type" id="type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
@@ -142,6 +152,10 @@ $paginated_customers = array_slice($all_customers, $offset, $items_per_page);
                             <option value="3"><?= htmlspecialchars(get_pricing_type_label(3, $pdo)) ?></option>
                             <option value="4"><?= htmlspecialchars(get_pricing_type_label(4, $pdo)) ?></option>
                         </select>
+                    </div>
+                    <div>
+                        <label for="creditLimit" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Credit Limit</label>
+                        <input type="number" name="creditLimit" id="creditLimit" value="0" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm px-3 py-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
                 </div>
                 
@@ -167,6 +181,12 @@ const detailModal = document.getElementById('customer-detail-modal');
 const detailModalContent = document.getElementById('customer-detail-content');
 const modalTitle = document.getElementById('modal-title');
 const form = document.getElementById('customer-form');
+const gstinInput = document.getElementById('gstin');
+const verifyBtn = document.getElementById('verify-gstin-btn');
+const gstinStatus = document.getElementById('gstin-status');
+const gstinSpinner = document.getElementById('gstin-spinner');
+const legalNameInput = document.getElementById('legalName');
+const addressInput = document.getElementById('address');
 const searchInput = document.getElementById('customer-search-input');
 
 searchInput.addEventListener('change', () => {
@@ -179,17 +199,20 @@ searchInput.addEventListener('change', () => {
 function openEditModal(customer = null) {
     if (window.closeSidebar) window.closeSidebar();
     form.reset();
+    gstinStatus.textContent = '';
     
     if (customer) {
         modalTitle.textContent = 'Edit Partner';
         document.getElementById('customer_id').value = customer.id;
         document.getElementById('name').value = customer.name;
         document.getElementById('gstin').value = customer.gstin;
+        document.getElementById('legalName').value = customer.legalName;
         document.getElementById('address').value = customer.address;
         document.getElementById('contactPerson').value = customer.contactPerson;
         document.getElementById('phone').value = customer.phone;
         document.getElementById('email').value = customer.email;
         document.getElementById('type').value = customer.type;
+        document.getElementById('creditLimit').value = customer.creditLimit;
         document.getElementById('pricing_type').value = customer.pricing_type || 1;
     } else {
         modalTitle.textContent = 'Add New Partner';
@@ -225,5 +248,38 @@ function closeCustomerDetailModal() {
     detailModal.classList.add('hidden');
     detailModal.classList.remove('flex');
 }
+
+
+verifyBtn.addEventListener('click', async () => {
+    const gstin = gstinInput.value.trim();
+    if (gstin.length !== 15) {
+        gstinStatus.textContent = 'Please enter a valid 15-digit GSTIN.';
+        gstinStatus.className = 'mt-1 text-xs text-red-600 dark:text-red-400';
+        return;
+    }
+
+    gstinSpinner.style.display = 'flex';
+    verifyBtn.disabled = true;
+    gstinStatus.textContent = '';
+    
+    try {
+        const response = await fetch(`api/verify_gstin.php?gstin=${gstin}`);
+        if (!response.ok) {
+            throw new Error('Verification failed');
+        }
+        const data = await response.json();
+        legalNameInput.value = data.name;
+        addressInput.value = data.address;
+        gstinStatus.textContent = 'GSTIN Verified Successfully!';
+        gstinStatus.className = 'mt-1 text-xs text-green-600 dark:text-green-400';
+
+    } catch (error) {
+        gstinStatus.textContent = 'GSTIN verification failed. Please check the number.';
+        gstinStatus.className = 'mt-1 text-xs text-red-600 dark:text-red-400';
+    } finally {
+        gstinSpinner.style.display = 'none';
+        verifyBtn.disabled = false;
+    }
+});
 
 </script>

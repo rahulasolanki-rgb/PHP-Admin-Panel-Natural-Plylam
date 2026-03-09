@@ -49,12 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($_FILES['product_images'])) {
             add_product_gallery_images($pdo, $id, $_FILES['product_images']);
         }
-
-        if (!isset($_SESSION['product_message']) || ($_SESSION['product_message']['type'] ?? '') !== 'error') {
-            $_SESSION['product_message'] = ['type' => 'success', 'text' => 'Product saved successfully.'];
-        }
     } catch (Throwable $e) {
-        $_SESSION['product_message'] = ['type' => 'error', 'text' => 'Failed to save product or images. ' . $e->getMessage()];
+        // Handle error silently for now
     }
 }
 

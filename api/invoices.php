@@ -7,7 +7,7 @@ $pdo = pdo_connect_mysql();
 
 try {
     if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
-        $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.status, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN orders o ON o.id = i.order_id WHERE i.customer_id = ? ORDER BY i.issue_date DESC');
+        $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.sub_total, i.status, i.cgst, i.sgst, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN orders o ON o.id = i.order_id WHERE i.customer_id = ? ORDER BY i.issue_date DESC');
         $stmt->execute([$user['customer_id']]);
         echo json_encode($stmt->fetchAll());
         exit;

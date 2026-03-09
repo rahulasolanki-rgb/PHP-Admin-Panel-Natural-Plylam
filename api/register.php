@@ -22,7 +22,7 @@ $contactPerson = $_POST['contactPerson'];
 $phone = $_POST['phone'];
 $email = $_POST['email'];
 $password = $_POST['password']; // Remember to hash this in production
-$pricing_type = max(1, min(4, (int)($_POST['pricing_type'] ?? 1)));
+$pricing_type = 1;
 
 try {
     $pdo = pdo_connect_mysql();
