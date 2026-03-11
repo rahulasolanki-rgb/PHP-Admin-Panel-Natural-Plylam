@@ -1,120 +1,215 @@
-const materials = [
-  {
-    name: 'Birch Veneer (3/4")',
-    details: '48 Sheets • $85.00/ea',
-    total: '$4,080.00',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBdTyANJXkZqat9UIZiuFuorzGdHGqGWEU8l7kYQSZNoI5zDKj8tV55HGz2zMVqvoR9GpaQNwXddixR-PGTmMhTxiCYMb1Sr9fct21kXXOQREFsx8p_fvepA9HrsxoZG_Pn6Ab1BtGsU3qZJOnCAcTIC8d-_UwQwcUxN-VarI-V-isM-6OmkGOz46mDlk12DHRnQ0uFnCFVLDBWWZRlUQ4CYHUT5Rfn-4BcdNFPloqvXU7iLoqNCNj_pcJMZzwIOpoiMMB8D5ogdPw',
-  },
-  {
-    name: 'Marine Plywood (1/2")',
-    details: '36 Sheets • $122.50/ea',
-    total: '$4,410.00',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuARQGBxOl6AyoYKKg5NFHNrIPLD-HU0xRKH9B3BfQUfZO681zyelvM-dO8LK3NWodAQ9V47m9-0LSTZoEqmisLFqeY9dldxXXiBLHEINr58w6PE1pa231LjN2hoCM-6F1pa4aEgl_jG8elziqeq8uDzaUemLoytGf5Jjuz3-eaD0qyEki_Bb8o7LjKo3_5hNW4_4TX_aGNeMhArLEu06PQEgt-PtrpbKEKATK3tCj-29CB4xw0ihMVXviC-pxpXizwzLOuKZFMgSDk',
-  },
-  {
-    name: 'Oak Finish Trim',
-    details: '150 Units • $14.81/ea',
-    total: '$2,221.80',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCwaN9EUBzTyjm2e1DEHQGFFcMy-a4VTW4ChVyGMc_bKI_kPWxlP55D8P8D0LAhKTnVoqw6nTxMdmO28-TGR3rtcB90_QNU3pwepWx9lAbh84dumSTnbmI-Fbd5gEUVlAjwCAE1foofPlHYgV24oJA4idERGMpjUgu-0wH512e8ug3IpJZFl5HoOp9RETcqKqz1QbqUeXejttFYqnvV1uFFK_aHu2f9tw7SOSIFcptFQjsjfIcGSs8ZbWE2L-YUmipCL-pJI9c8Bt4',
-  },
-];
+import { useEffect, useState } from 'react';
+import { fetchInvoiceDetails, fetchInvoices, fetchOrderDetails, fetchOrders } from './api';
+import type { Invoice, InvoiceDetails, Order, OrderDetails, Pagination } from './types';
+
+type ActiveTab = 'orders' | 'invoices';
+
+const defaultPagination: Pagination = {
+  page: 1,
+  per_page: 20,
+  total: 0,
+  total_pages: 0,
+};
 
 export default function App() {
+  const [token, setToken] = useState(localStorage.getItem('api_token') ?? '');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('orders');
+
+  const [searchOrders, setSearchOrders] = useState('');
+  const [searchInvoices, setSearchInvoices] = useState('');
+
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersPagination, setOrdersPagination] = useState<Pagination>(defaultPagination);
+  const [ordersPage, setOrdersPage] = useState(1);
+
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [invoicesPagination, setInvoicesPagination] = useState<Pagination>(defaultPagination);
+  const [invoicesPage, setInvoicesPage] = useState(1);
+
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+
+  const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
+  const [invoiceDetails, setInvoiceDetails] = useState<InvoiceDetails | null>(null);
+
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('api_token', token);
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    setLoading(true);
+    setError('');
+    fetchOrders(token, searchOrders, ordersPage)
+      .then((result) => {
+        setOrders(result.data);
+        setOrdersPagination(result.pagination);
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [token, searchOrders, ordersPage]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    setLoading(true);
+    setError('');
+    fetchInvoices(token, searchInvoices, invoicesPage)
+      .then((result) => {
+        setInvoices(result.data);
+        setInvoicesPagination(result.pagination);
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [token, searchInvoices, invoicesPage]);
+
+  useEffect(() => {
+    if (!token || !selectedOrderId) {
+      setOrderDetails(null);
+      return;
+    }
+
+    fetchOrderDetails(token, selectedOrderId)
+      .then(setOrderDetails)
+      .catch((err: Error) => setError(err.message));
+  }, [token, selectedOrderId]);
+
+  useEffect(() => {
+    if (!token || !selectedInvoiceId) {
+      setInvoiceDetails(null);
+      return;
+    }
+
+    fetchInvoiceDetails(token, selectedInvoiceId)
+      .then(setInvoiceDetails)
+      .catch((err: Error) => setError(err.message));
+  }, [token, selectedInvoiceId]);
+
   return (
-    <main className="receipt-page">
-      <section className="receipt-card">
-        <header className="top-bar">
-          <span className="material-symbols-outlined">arrow_back</span>
-          <h1>Order Receipt</h1>
-          <span className="material-symbols-outlined">share</span>
-        </header>
+    <main className="admin-page">
+      <h1>React Admin Listings</h1>
+      <p>Pagination is wired for order and invoice listing APIs. Click any row for detail APIs.</p>
 
-        <section className="company-block">
-          <div className="icon-wrap">
-            <span className="material-symbols-outlined">inventory_2</span>
-          </div>
-          <div>
-            <h2>Oakridge Construction</h2>
-            <p>Order #NPC-8821</p>
-            <p>Placed on Oct 24, 2023</p>
-          </div>
-        </section>
+      <label className="token-input">
+        API Token
+        <input value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste bearer token" />
+      </label>
 
-        <section className="status-card">
-          <div className="status-head">
-            <p>CURRENT STATUS</p>
-            <span>SHIPPED</span>
-          </div>
-          <h3>In Transit</h3>
-          <p className="eta"><span className="material-symbols-outlined">local_shipping</span>Estimated arrival: Oct 28, 2023</p>
-        </section>
+      <div className="tabs">
+        <button className={activeTab === 'orders' ? 'active' : ''} onClick={() => setActiveTab('orders')}>Orders</button>
+        <button className={activeTab === 'invoices' ? 'active' : ''} onClick={() => setActiveTab('invoices')}>Invoices</button>
+      </div>
 
+      {error ? <p className="error">{error}</p> : null}
+      {loading ? <p>Loading...</p> : null}
+
+      {activeTab === 'orders' ? (
         <section>
-          <h4>TRACK PROGRESS</h4>
-          <div className="timeline">
-            {[
-              ['check', 'Order Placed', 'Oct 24, 09:15 AM', true],
-              ['check', 'Processing', 'Oct 25, 11:30 AM', true],
-              ['local_shipping', 'Shipped', 'Oct 26, 04:45 PM', true],
-              ['inventory', 'Delivered', 'Pending', false],
-            ].map(([icon, title, time, done], idx) => (
-              <div className="timeline-item" key={title}>
-                <div className={`dot ${done ? 'done' : ''}`}>
-                  <span className="material-symbols-outlined">{icon}</span>
-                </div>
-                {idx < 3 ? <div className={`line ${done ? 'done' : ''}`} /> : null}
-                <div className="timeline-text">
-                  <p className={done ? 'active' : 'inactive'}>{title}</p>
-                  <small>{time}</small>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+          <input
+            value={searchOrders}
+            onChange={(event) => {
+              setOrdersPage(1);
+              setSearchOrders(event.target.value);
+            }}
+            placeholder="Search orders"
+          />
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Customer</th><th>Status</th><th>Amount</th></tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id} onClick={() => setSelectedOrderId(order.id)}>
+                  <td>{order.id}</td>
+                  <td>{order.customerName}</td>
+                  <td>{order.status}</td>
+                  <td>₹{Number(order.amount).toLocaleString('en-IN')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <PaginationBar pagination={ordersPagination} onPage={setOrdersPage} />
 
+          {orderDetails ? (
+            <article className="details">
+              <h3>Order Details: {orderDetails.id}</h3>
+              <p>Payment status: {orderDetails.paymentStatus ?? 'N/A'}</p>
+              <ul>
+                {orderDetails.items.map((item, index) => (
+                  <li key={`${item.product_id}-${index}`}>
+                    {item.productName} × {item.quantity} @ ₹{item.unitPrice}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ) : null}
+        </section>
+      ) : (
         <section>
-          <h4>ORDER MATERIALS</h4>
-          <div className="materials">
-            {materials.map((item) => (
-              <article className="material-row" key={item.name}>
-                <div className="material-image" style={{ backgroundImage: `url('${item.image}')` }} />
-                <div>
-                  <p className="name">{item.name}</p>
-                  <p className="details">{item.details}</p>
-                </div>
-                <p className="amount">{item.total}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+          <input
+            value={searchInvoices}
+            onChange={(event) => {
+              setInvoicesPage(1);
+              setSearchInvoices(event.target.value);
+            }}
+            placeholder="Search invoices"
+          />
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              {invoices.map((invoice) => (
+                <tr key={invoice.id} onClick={() => setSelectedInvoiceId(invoice.id)}>
+                  <td>{invoice.id}</td>
+                  <td>{invoice.order_id}</td>
+                  <td>{invoice.customer_name}</td>
+                  <td>{invoice.status}</td>
+                  <td>₹{Number(invoice.grand_total).toLocaleString('en-IN')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <PaginationBar pagination={invoicesPagination} onPage={setInvoicesPage} />
 
-        <section className="two-cols">
-          <article>
-            <p className="caption">SHIPPING ADDRESS</p>
-            <p>Oakridge Construction<br />882 Woodcutter Road<br />Portland, OR 97201</p>
-          </article>
-          <article>
-            <p className="caption">PAYMENT METHOD</p>
-            <p><span className="material-symbols-outlined">credit_card</span> Ending in •• 4492</p>
-          </article>
+          {invoiceDetails ? (
+            <article className="details">
+              <h3>Invoice Details: {invoiceDetails.id}</h3>
+              <p>Order: {invoiceDetails.order_id}</p>
+              <p>Subtotal: ₹{Number(invoiceDetails.sub_total ?? 0).toLocaleString('en-IN')}</p>
+              <p>CGST/SGST: ₹{invoiceDetails.cgst ?? 0} / ₹{invoiceDetails.sgst ?? 0}</p>
+              <ul>
+                {invoiceDetails.items.map((item, index) => (
+                  <li key={`${item.product_id}-${index}`}>
+                    {item.productName} × {item.quantity} @ ₹{item.unitPrice}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ) : null}
         </section>
-
-        <section className="totals">
-          <div><span>Subtotal</span><span>$10,711.80</span></div>
-          <div><span>Shipping</span><span className="blue">FREE</span></div>
-          <div><span>Estimated Tax</span><span>$0.00</span></div>
-          <hr />
-          <div className="grand"><strong>Grand Total</strong><strong>$10,711.80</strong></div>
-        </section>
-
-        <footer className="actions">
-          <button className="primary"><span className="material-symbols-outlined">download</span>Download Invoice</button>
-          <button className="icon-btn"><span className="material-symbols-outlined">share</span></button>
-        </footer>
-      </section>
+      )}
     </main>
+  );
+}
+
+function PaginationBar({ pagination, onPage }: { pagination: Pagination; onPage: (page: number) => void }) {
+  return (
+    <div className="pager">
+      <button disabled={pagination.page <= 1} onClick={() => onPage(pagination.page - 1)}>Prev</button>
+      <span>
+        Page {pagination.page} / {Math.max(1, pagination.total_pages)} • Total {pagination.total}
+      </span>
+      <button
+        disabled={pagination.page >= pagination.total_pages || pagination.total_pages === 0}
+        onClick={() => onPage(pagination.page + 1)}
+      >
+        Next
+      </button>
+    </div>
   );
 }
