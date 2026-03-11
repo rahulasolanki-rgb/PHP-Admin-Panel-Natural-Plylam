@@ -485,6 +485,35 @@ Fetches invoices for the authenticated user scope:
 }
 ```
 
+#### `GET /api/invoices.php?id=INV-...`
+Fetches full invoice details for a single invoice, including line items and company info.
+
+- Access control:
+  - Customer/Sub-user: only own invoice
+  - Sales Person: invoice for assigned customer/order
+  - Manager/Super Admin/Admin / Owner: any invoice
+
+**Success response (200)**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "INV-0001",
+    "order_id": "ORD-20250101-0002",
+    "customer_name": "Acme Pvt Ltd",
+    "pricing_type": 2,
+    "items": [
+      { "product_id": "PLY-001", "productName": "Marine Plywood", "quantity": 10, "unitPrice": "1500.00" }
+    ],
+    "company_info": {
+      "name": "Natural Plylam",
+      "address": "Head Office Address"
+    },
+    "can_mark_paid": true
+  }
+}
+```
+
 #### `POST /api/invoices.php?action=mark_paid`
 Marks an invoice as paid.
 
