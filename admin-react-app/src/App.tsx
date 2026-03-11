@@ -1,173 +1,120 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  approveCustomer,
-  fetchCustomers,
-  fetchDashboard,
-  fetchInvoices,
-  fetchMe,
-  fetchOrders,
-  fetchProducts,
-  fetchSettings,
-  fetchUsers,
-  login,
-  logout,
-  markInvoicePaid,
-  saveSettings,
-  saveUser,
-  updateOrderStatus,
-} from './api';
-import { Layout, type Tab } from './components/Layout';
-import { ListPanel } from './components/ListPanel';
-import { DashboardPage } from './pages/DashboardPage';
-import type { Customer, DashboardMetrics, Invoice, Order, Product, SettingsData, User } from './types';
-
-const initialCredentials = { email: '', password: '' };
+const materials = [
+  {
+    name: 'Birch Veneer (3/4")',
+    details: '48 Sheets • $85.00/ea',
+    total: '$4,080.00',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBdTyANJXkZqat9UIZiuFuorzGdHGqGWEU8l7kYQSZNoI5zDKj8tV55HGz2zMVqvoR9GpaQNwXddixR-PGTmMhTxiCYMb1Sr9fct21kXXOQREFsx8p_fvepA9HrsxoZG_Pn6Ab1BtGsU3qZJOnCAcTIC8d-_UwQwcUxN-VarI-V-isM-6OmkGOz46mDlk12DHRnQ0uFnCFVLDBWWZRlUQ4CYHUT5Rfn-4BcdNFPloqvXU7iLoqNCNj_pcJMZzwIOpoiMMB8D5ogdPw',
+  },
+  {
+    name: 'Marine Plywood (1/2")',
+    details: '36 Sheets • $122.50/ea',
+    total: '$4,410.00',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuARQGBxOl6AyoYKKg5NFHNrIPLD-HU0xRKH9B3BfQUfZO681zyelvM-dO8LK3NWodAQ9V47m9-0LSTZoEqmisLFqeY9dldxXXiBLHEINr58w6PE1pa231LjN2hoCM-6F1pa4aEgl_jG8elziqeq8uDzaUemLoytGf5Jjuz3-eaD0qyEki_Bb8o7LjKo3_5hNW4_4TX_aGNeMhArLEu06PQEgt-PtrpbKEKATK3tCj-29CB4xw0ihMVXviC-pxpXizwzLOuKZFMgSDk',
+  },
+  {
+    name: 'Oak Finish Trim',
+    details: '150 Units • $14.81/ea',
+    total: '$2,221.80',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCwaN9EUBzTyjm2e1DEHQGFFcMy-a4VTW4ChVyGMc_bKI_kPWxlP55D8P8D0LAhKTnVoqw6nTxMdmO28-TGR3rtcB90_QNU3pwepWx9lAbh84dumSTnbmI-Fbd5gEUVlAjwCAE1foofPlHYgV24oJA4idERGMpjUgu-0wH512e8ug3IpJZFl5HoOp9RETcqKqz1QbqUeXejttFYqnvV1uFFK_aHu2f9tw7SOSIFcptFQjsjfIcGSs8ZbWE2L-YUmipCL-pJI9c8Bt4',
+  },
+];
 
 export default function App() {
-  const [token, setToken] = useState<string>(() => localStorage.getItem('admin_token') ?? '');
-  const [user, setUser] = useState<User | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
-  const [dashboard, setDashboard] = useState<DashboardMetrics | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
-  const [settings, setSettings] = useState<SettingsData | null>(null);
-
-  const [search, setSearch] = useState({ products: '', customers: '', orders: '', invoices: '', users: '' });
-  const [credentials, setCredentials] = useState(initialCredentials);
-  const [userForm, setUserForm] = useState({ id: '', name: '', phone: '', email: '', role: 'Sales Person', status: 'Active', password: '' });
-
-  const loadTabData = async (tab: Tab, currentToken: string) => {
-    if (tab === 'products') setProducts(await fetchProducts(currentToken, search.products));
-    if (tab === 'customers') setCustomers(await fetchCustomers(currentToken, search.customers));
-    if (tab === 'orders') setOrders(await fetchOrders(currentToken, search.orders));
-    if (tab === 'invoices') setInvoices(await fetchInvoices(currentToken, search.invoices));
-    if (tab === 'user-management') setUsers(await fetchUsers(currentToken, search.users));
-    if (tab === 'settings') setSettings(await fetchSettings(currentToken));
-  };
-
-  useEffect(() => {
-    if (!token) return;
-    fetchMe(token).then((result) => setUser(result.user)).catch(() => {
-      setToken('');
-      localStorage.removeItem('admin_token');
-    });
-  }, [token]);
-
-  useEffect(() => {
-    if (!token || !user) return;
-    fetchDashboard(token).then(setDashboard).catch(() => undefined);
-  }, [token, user]);
-
-  useEffect(() => {
-    if (!token || !user) return;
-    loadTabData(activeTab, token).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Failed to load data'));
-  }, [activeTab, token, user, search]);
-
-  const title = useMemo(() => activeTab.replace('-', ' ').replace(/\b\w/g, (char) => char.toUpperCase()), [activeTab]);
-
-  const handleLogin = async () => {
-    try {
-      setError('');
-      const result = await login(credentials.email, credentials.password);
-      setToken(result.token);
-      setUser(result.user);
-      localStorage.setItem('admin_token', result.token);
-      setCredentials(initialCredentials);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Failed to login');
-    }
-  };
-
-  const handleLogout = async () => {
-    if (token) await logout(token).catch(() => undefined);
-    setToken('');
-    setUser(null);
-    localStorage.removeItem('admin_token');
-  };
-
-  const runAction = async (callback: () => Promise<unknown>, message: string) => {
-    try {
-      setError('');
-      setSuccess('');
-      await callback();
-      setSuccess(message);
-      await loadTabData(activeTab, token);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Action failed');
-    }
-  };
-
-  if (!token || !user) {
-    return (
-      <div className="login-wrap"><div className="login-card">
-        <h1>Admin Panel (React)</h1><p>PHP APIs backend</p>
-        <input type="email" placeholder="Email" value={credentials.email} onChange={(event) => setCredentials((prev) => ({ ...prev, email: event.target.value }))} />
-        <input type="password" placeholder="Password" value={credentials.password} onChange={(event) => setCredentials((prev) => ({ ...prev, password: event.target.value }))} />
-        <button type="button" onClick={handleLogin}>Login</button>
-        {error ? <p className="error">{error}</p> : null}
-      </div></div>
-    );
-  }
-
   return (
-    <Layout activeTab={activeTab} onChangeTab={setActiveTab} onLogout={handleLogout} userName={user.name}>
-      <h1>{title}</h1>
-      {error ? <p className="error">{error}</p> : null}
-      {success ? <p className="ok">{success}</p> : null}
-      {activeTab === 'dashboard' ? <DashboardPage metrics={dashboard} /> : null}
+    <main className="receipt-page">
+      <section className="receipt-card">
+        <header className="top-bar">
+          <span className="material-symbols-outlined">arrow_back</span>
+          <h1>Order Receipt</h1>
+          <span className="material-symbols-outlined">share</span>
+        </header>
 
-      {activeTab === 'products' ? <ListPanel title="Products" search={search.products} onSearch={(value) => setSearch((prev) => ({ ...prev, products: value }))}>
-        <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody>{products.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.category}</td><td>₹{item.price}</td><td>{item.stock ?? item.stock_status}</td></tr>)}</tbody></table>
-      </ListPanel> : null}
+        <section className="company-block">
+          <div className="icon-wrap">
+            <span className="material-symbols-outlined">inventory_2</span>
+          </div>
+          <div>
+            <h2>Oakridge Construction</h2>
+            <p>Order #NPC-8821</p>
+            <p>Placed on Oct 24, 2023</p>
+          </div>
+        </section>
 
-      {activeTab === 'customers' ? <ListPanel title="Customers" search={search.customers} onSearch={(value) => setSearch((prev) => ({ ...prev, customers: value }))}>
-        <table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Outstanding</th><th>Action</th></tr></thead><tbody>{customers.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.status}</td><td>₹{item.outstandingBalance}</td><td>{item.status !== 'Approved' ? <button onClick={() => runAction(() => approveCustomer(token, item.id), 'Customer approved')}>Approve</button> : '-'}</td></tr>)}</tbody></table>
-      </ListPanel> : null}
+        <section className="status-card">
+          <div className="status-head">
+            <p>CURRENT STATUS</p>
+            <span>SHIPPED</span>
+          </div>
+          <h3>In Transit</h3>
+          <p className="eta"><span className="material-symbols-outlined">local_shipping</span>Estimated arrival: Oct 28, 2023</p>
+        </section>
 
-      {activeTab === 'orders' ? <ListPanel title="Orders" search={search.orders} onSearch={(value) => setSearch((prev) => ({ ...prev, orders: value }))}>
-        <table><thead><tr><th>ID</th><th>Customer</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead><tbody>{orders.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.customerName}</td><td>{item.status}</td><td>₹{item.amount}</td><td><button onClick={() => runAction(() => updateOrderStatus(token, item.id, 'Approved'), 'Order approved')}>Approve</button> <button onClick={() => runAction(() => updateOrderStatus(token, item.id, 'Invoiced'), 'Order invoiced')}>Mark Invoiced</button></td></tr>)}</tbody></table>
-      </ListPanel> : null}
+        <section>
+          <h4>TRACK PROGRESS</h4>
+          <div className="timeline">
+            {[
+              ['check', 'Order Placed', 'Oct 24, 09:15 AM', true],
+              ['check', 'Processing', 'Oct 25, 11:30 AM', true],
+              ['local_shipping', 'Shipped', 'Oct 26, 04:45 PM', true],
+              ['inventory', 'Delivered', 'Pending', false],
+            ].map(([icon, title, time, done], idx) => (
+              <div className="timeline-item" key={title}>
+                <div className={`dot ${done ? 'done' : ''}`}>
+                  <span className="material-symbols-outlined">{icon}</span>
+                </div>
+                {idx < 3 ? <div className={`line ${done ? 'done' : ''}`} /> : null}
+                <div className="timeline-text">
+                  <p className={done ? 'active' : 'inactive'}>{title}</p>
+                  <small>{time}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      {activeTab === 'invoices' ? <ListPanel title="Invoices" search={search.invoices} onSearch={(value) => setSearch((prev) => ({ ...prev, invoices: value }))}>
-        <table><thead><tr><th>ID</th><th>Order</th><th>Status</th><th>Total</th><th>Action</th></tr></thead><tbody>{invoices.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.order_id}</td><td>{item.status}</td><td>₹{item.grand_total}</td><td>{item.status !== 'Paid' ? <button onClick={() => runAction(() => markInvoicePaid(token, item.id), 'Invoice marked paid')}>Mark Paid</button> : '-'}</td></tr>)}</tbody></table>
-      </ListPanel> : null}
+        <section>
+          <h4>ORDER MATERIALS</h4>
+          <div className="materials">
+            {materials.map((item) => (
+              <article className="material-row" key={item.name}>
+                <div className="material-image" style={{ backgroundImage: `url('${item.image}')` }} />
+                <div>
+                  <p className="name">{item.name}</p>
+                  <p className="details">{item.details}</p>
+                </div>
+                <p className="amount">{item.total}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      {activeTab === 'user-management' ? <section>
-        <ListPanel title="Users" search={search.users} onSearch={(value) => setSearch((prev) => ({ ...prev, users: value }))}>
-          <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Edit</th></tr></thead><tbody>{users.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.email}</td><td>{item.role}</td><td>{item.status}</td><td><button onClick={() => setUserForm({ id: String(item.id), name: item.name, email: item.email, phone: item.phone ?? '', role: item.role, status: item.status ?? 'Active', password: '' })}>Edit</button></td></tr>)}</tbody></table>
-        </ListPanel>
-        <div className="form-card">
-          <h3>Save User</h3>
-          <input placeholder="Name" value={userForm.name} onChange={(event) => setUserForm((prev) => ({ ...prev, name: event.target.value }))} />
-          <input placeholder="Email" value={userForm.email} onChange={(event) => setUserForm((prev) => ({ ...prev, email: event.target.value }))} />
-          <input placeholder="Phone" value={userForm.phone} onChange={(event) => setUserForm((prev) => ({ ...prev, phone: event.target.value }))} />
-          <input placeholder="Password (optional for update)" value={userForm.password} onChange={(event) => setUserForm((prev) => ({ ...prev, password: event.target.value }))} />
-          <input placeholder="Role" value={userForm.role} onChange={(event) => setUserForm((prev) => ({ ...prev, role: event.target.value }))} />
-          <input placeholder="Status" value={userForm.status} onChange={(event) => setUserForm((prev) => ({ ...prev, status: event.target.value }))} />
-          <button onClick={() => runAction(() => saveUser(token, { ...userForm, id: userForm.id ? Number(userForm.id) : undefined }), 'User saved')}>Save User</button>
-        </div>
-      </section> : null}
+        <section className="two-cols">
+          <article>
+            <p className="caption">SHIPPING ADDRESS</p>
+            <p>Oakridge Construction<br />882 Woodcutter Road<br />Portland, OR 97201</p>
+          </article>
+          <article>
+            <p className="caption">PAYMENT METHOD</p>
+            <p><span className="material-symbols-outlined">credit_card</span> Ending in •• 4492</p>
+          </article>
+        </section>
 
-      {activeTab === 'settings' ? <section className="form-card">
-        <h3>General Settings</h3>
-        <input placeholder="Company Name" value={settings?.name ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, name: event.target.value } : prev)} />
-        <input placeholder="GSTIN" value={settings?.gstin ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, gstin: event.target.value } : prev)} />
-        <input placeholder="Phone" value={settings?.phone ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, phone: event.target.value } : prev)} />
-        <input placeholder="Address" value={settings?.address ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, address: event.target.value } : prev)} />
-        <button onClick={() => runAction(() => saveSettings(token, { type: 'general', company_name: settings?.name, gstin: settings?.gstin, phone: settings?.phone, address: settings?.address }), 'General settings saved')}>Save General</button>
+        <section className="totals">
+          <div><span>Subtotal</span><span>$10,711.80</span></div>
+          <div><span>Shipping</span><span className="blue">FREE</span></div>
+          <div><span>Estimated Tax</span><span>$0.00</span></div>
+          <hr />
+          <div className="grand"><strong>Grand Total</strong><strong>$10,711.80</strong></div>
+        </section>
 
-        <h3>Tally Settings</h3>
-        <input placeholder="Tally IP" value={settings?.tally_ip ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, tally_ip: event.target.value } : prev)} />
-        <input placeholder="Tally Port" value={settings?.tally_port ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, tally_port: event.target.value } : prev)} />
-        <input placeholder="Tally Company" value={settings?.tally_company ?? ''} onChange={(event) => setSettings((prev) => prev ? { ...prev, tally_company: event.target.value } : prev)} />
-        <button onClick={() => runAction(() => saveSettings(token, { type: 'tally', tally_ip: settings?.tally_ip, tally_port: settings?.tally_port, tally_company: settings?.tally_company }), 'Tally settings saved')}>Save Tally</button>
-      </section> : null}
-    </Layout>
+        <footer className="actions">
+          <button className="primary"><span className="material-symbols-outlined">download</span>Download Invoice</button>
+          <button className="icon-btn"><span className="material-symbols-outlined">share</span></button>
+        </footer>
+      </section>
+    </main>
   );
 }
