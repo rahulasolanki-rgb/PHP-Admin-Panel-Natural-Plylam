@@ -63,3 +63,16 @@ This repository contains a monolithic PHP application for the Timber & Plywood b
   - `uploads/product-images/`
 - Ensure these directories are writable by your web server user in production.
 - APIs support image uploads using `multipart/form-data` (see `API_DOCUMENTATION.md`).
+
+## React Admin Frontend (New)
+
+A separate ReactJS admin frontend is available in `admin-react-app/`.
+
+- Uses existing PHP APIs (`/api/*.php`) as backend.
+- Includes login, dashboard, products, customers, orders, and invoices views.
+- Run with:
+  ```bash
+  cd admin-react-app
+  npm install
+  npm run dev
+  ```
