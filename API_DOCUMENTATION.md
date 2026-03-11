@@ -584,6 +584,27 @@ Uploads an image for a customer profile.
 
 _Requires Sales Person token._
 
+### Dashboard
+
+#### `GET /api/dashboard.php`
+Returns sales representative dashboard summary metrics.
+
+**Success response (200)**
+```json
+{
+  "monthly_sales": 125000,
+  "new_orders_week": 8,
+  "assigned_customers": 14,
+  "pending_orders_count": 5,
+  "total_outstanding": 89000,
+  "due_invoices_count": 3
+}
+```
+
+- `pending_orders_count`: orders assigned to the sales rep where status is not `Completed` or `Cancelled`.
+- `total_outstanding`: sum of `customers.outstandingBalance` across customers assigned to the sales rep.
+- `due_invoices_count`: count of invoices with status `Due` for customers assigned to the sales rep.
+
 ### Customers & Notes
 
 #### `GET /api/customers.php`
