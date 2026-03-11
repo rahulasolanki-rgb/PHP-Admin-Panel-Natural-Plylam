@@ -5,9 +5,16 @@ type Props = {
   search: string;
   onSearch: (value: string) => void;
   children: ReactNode;
+  pagination?: {
+    page: number;
+    totalPages: number;
+    totalItems: number;
+    onPrev: () => void;
+    onNext: () => void;
+  };
 };
 
-export function ListPanel({ title, search, onSearch, children }: Props) {
+export function ListPanel({ title, search, onSearch, children, pagination }: Props) {
   return (
     <section>
       <div className="panel-header">
@@ -19,6 +26,17 @@ export function ListPanel({ title, search, onSearch, children }: Props) {
         />
       </div>
       <div className="table-wrap">{children}</div>
+      {pagination ? (
+        <div className="pagination-wrap">
+          <span>
+            Page {pagination.page} of {pagination.totalPages} ({pagination.totalItems} items)
+          </span>
+          <div className="pagination-actions">
+            <button type="button" onClick={pagination.onPrev} disabled={pagination.page <= 1}>Previous</button>
+            <button type="button" onClick={pagination.onNext} disabled={pagination.page >= pagination.totalPages}>Next</button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

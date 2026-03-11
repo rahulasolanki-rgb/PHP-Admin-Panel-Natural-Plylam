@@ -24,3 +24,7 @@ th, td { padding: .65rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
 button { border: 0; border-radius: .45rem; padding: .4rem .6rem; cursor: pointer; }
 .form-card { background:#fff; border-radius:.75rem; padding:1rem; display:grid; gap:.5rem; margin-top:.8rem; }
 .ok { color:#166534; }
+
+.pagination-wrap { display:flex; justify-content:space-between; align-items:center; margin-top:.6rem; font-size:.9rem; color:#475569; }
+.pagination-actions { display:flex; gap:.4rem; }
+.pagination-actions button:disabled { opacity:.5; cursor:not-allowed; }

@@ -67,3 +67,15 @@ export type SettingsData = {
   tally_company: string;
   pricing_labels: Record<string, string>;
 };
+
+export type PaginationMeta = {
+  page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
+};
+
+export type PaginatedResponse<T> = {
+  data: T[];
+  pagination: PaginationMeta;
+};

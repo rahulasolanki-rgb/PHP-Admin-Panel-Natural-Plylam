@@ -19,7 +19,7 @@ import {
 import { Layout, type Tab } from './components/Layout';
 import { ListPanel } from './components/ListPanel';
 import { DashboardPage } from './pages/DashboardPage';
-import type { Customer, DashboardMetrics, Invoice, Order, Product, SettingsData, User } from './types';
+import type { Customer, DashboardMetrics, Invoice, Order, PaginationMeta, Product, SettingsData, User } from './types';
 
 const initialCredentials = { email: '', password: '' };
 
@@ -39,14 +39,31 @@ export default function App() {
   const [settings, setSettings] = useState<SettingsData | null>(null);
 
   const [search, setSearch] = useState({ products: '', customers: '', orders: '', invoices: '', users: '' });
+  const [pagination, setPagination] = useState<{ products: PaginationMeta; orders: PaginationMeta; invoices: PaginationMeta }>({
+    products: { page: 1, per_page: 20, total: 0, total_pages: 1 },
+    orders: { page: 1, per_page: 20, total: 0, total_pages: 1 },
+    invoices: { page: 1, per_page: 20, total: 0, total_pages: 1 },
+  });
   const [credentials, setCredentials] = useState(initialCredentials);
   const [userForm, setUserForm] = useState({ id: '', name: '', phone: '', email: '', role: 'Sales Person', status: 'Active', password: '' });
 
   const loadTabData = async (tab: Tab, currentToken: string) => {
-    if (tab === 'products') setProducts(await fetchProducts(currentToken, search.products));
+    if (tab === 'products') {
+      const result = await fetchProducts(currentToken, search.products, pagination.products.page, pagination.products.per_page);
+      setProducts(result.data);
+      setPagination((prev) => ({ ...prev, products: result.pagination }));
+    }
     if (tab === 'customers') setCustomers(await fetchCustomers(currentToken, search.customers));
-    if (tab === 'orders') setOrders(await fetchOrders(currentToken, search.orders));
-    if (tab === 'invoices') setInvoices(await fetchInvoices(currentToken, search.invoices));
+    if (tab === 'orders') {
+      const result = await fetchOrders(currentToken, search.orders, pagination.orders.page, pagination.orders.per_page);
+      setOrders(result.data);
+      setPagination((prev) => ({ ...prev, orders: result.pagination }));
+    }
+    if (tab === 'invoices') {
+      const result = await fetchInvoices(currentToken, search.invoices, pagination.invoices.page, pagination.invoices.per_page);
+      setInvoices(result.data);
+      setPagination((prev) => ({ ...prev, invoices: result.pagination }));
+    }
     if (tab === 'user-management') setUsers(await fetchUsers(currentToken, search.users));
     if (tab === 'settings') setSettings(await fetchSettings(currentToken));
   };
@@ -67,9 +84,39 @@ export default function App() {
   useEffect(() => {
     if (!token || !user) return;
     loadTabData(activeTab, token).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Failed to load data'));
-  }, [activeTab, token, user, search]);
+  }, [activeTab, token, user, search, pagination.products.page, pagination.orders.page, pagination.invoices.page]);
 
   const title = useMemo(() => activeTab.replace('-', ' ').replace(/\b\w/g, (char) => char.toUpperCase()), [activeTab]);
+
+  const changePage = (key: 'products' | 'orders' | 'invoices', direction: 'prev' | 'next') => {
+    setPagination((prev) => {
+      const current = prev[key];
+      const nextPage = direction === 'next' ? current.page + 1 : current.page - 1;
+      if (nextPage < 1 || nextPage > current.total_pages) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [key]: {
+          ...current,
+          page: nextPage,
+        },
+      };
+    });
+  };
+
+  const updateSearch = (key: 'products' | 'customers' | 'orders' | 'invoices' | 'users', value: string) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+    if (key === 'products' || key === 'orders' || key === 'invoices') {
+      setPagination((prev) => ({
+        ...prev,
+        [key]: {
+          ...prev[key],
+          page: 1,
+        },
+      }));
+    }
+  };
 
   const handleLogin = async () => {
     try {
@@ -122,24 +169,24 @@ export default function App() {
       {success ? <p className="ok">{success}</p> : null}
       {activeTab === 'dashboard' ? <DashboardPage metrics={dashboard} /> : null}
 
-      {activeTab === 'products' ? <ListPanel title="Products" search={search.products} onSearch={(value) => setSearch((prev) => ({ ...prev, products: value }))}>
+      {activeTab === 'products' ? <ListPanel title="Products" search={search.products} onSearch={(value) => updateSearch('products', value)} pagination={{ page: pagination.products.page, totalPages: pagination.products.total_pages, totalItems: pagination.products.total, onPrev: () => changePage('products', 'prev'), onNext: () => changePage('products', 'next') }}>
         <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody>{products.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.category}</td><td>₹{item.price}</td><td>{item.stock ?? item.stock_status}</td></tr>)}</tbody></table>
       </ListPanel> : null}
 
-      {activeTab === 'customers' ? <ListPanel title="Customers" search={search.customers} onSearch={(value) => setSearch((prev) => ({ ...prev, customers: value }))}>
+      {activeTab === 'customers' ? <ListPanel title="Customers" search={search.customers} onSearch={(value) => updateSearch('customers', value)}>
         <table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Outstanding</th><th>Action</th></tr></thead><tbody>{customers.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.status}</td><td>₹{item.outstandingBalance}</td><td>{item.status !== 'Approved' ? <button onClick={() => runAction(() => approveCustomer(token, item.id), 'Customer approved')}>Approve</button> : '-'}</td></tr>)}</tbody></table>
       </ListPanel> : null}
 
-      {activeTab === 'orders' ? <ListPanel title="Orders" search={search.orders} onSearch={(value) => setSearch((prev) => ({ ...prev, orders: value }))}>
+      {activeTab === 'orders' ? <ListPanel title="Orders" search={search.orders} onSearch={(value) => updateSearch('orders', value)} pagination={{ page: pagination.orders.page, totalPages: pagination.orders.total_pages, totalItems: pagination.orders.total, onPrev: () => changePage('orders', 'prev'), onNext: () => changePage('orders', 'next') }}>
         <table><thead><tr><th>ID</th><th>Customer</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead><tbody>{orders.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.customerName}</td><td>{item.status}</td><td>₹{item.amount}</td><td><button onClick={() => runAction(() => updateOrderStatus(token, item.id, 'Approved'), 'Order approved')}>Approve</button> <button onClick={() => runAction(() => updateOrderStatus(token, item.id, 'Invoiced'), 'Order invoiced')}>Mark Invoiced</button></td></tr>)}</tbody></table>
       </ListPanel> : null}
 
-      {activeTab === 'invoices' ? <ListPanel title="Invoices" search={search.invoices} onSearch={(value) => setSearch((prev) => ({ ...prev, invoices: value }))}>
+      {activeTab === 'invoices' ? <ListPanel title="Invoices" search={search.invoices} onSearch={(value) => updateSearch('invoices', value)} pagination={{ page: pagination.invoices.page, totalPages: pagination.invoices.total_pages, totalItems: pagination.invoices.total, onPrev: () => changePage('invoices', 'prev'), onNext: () => changePage('invoices', 'next') }}>
         <table><thead><tr><th>ID</th><th>Order</th><th>Status</th><th>Total</th><th>Action</th></tr></thead><tbody>{invoices.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.order_id}</td><td>{item.status}</td><td>₹{item.grand_total}</td><td>{item.status !== 'Paid' ? <button onClick={() => runAction(() => markInvoicePaid(token, item.id), 'Invoice marked paid')}>Mark Paid</button> : '-'}</td></tr>)}</tbody></table>
       </ListPanel> : null}
 
       {activeTab === 'user-management' ? <section>
-        <ListPanel title="Users" search={search.users} onSearch={(value) => setSearch((prev) => ({ ...prev, users: value }))}>
+        <ListPanel title="Users" search={search.users} onSearch={(value) => updateSearch('users', value)}>
           <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Edit</th></tr></thead><tbody>{users.map((item) => <tr key={item.id}><td>{item.id}</td><td>{item.name}</td><td>{item.email}</td><td>{item.role}</td><td>{item.status}</td><td><button onClick={() => setUserForm({ id: String(item.id), name: item.name, email: item.email, phone: item.phone ?? '', role: item.role, status: item.status ?? 'Active', password: '' })}>Edit</button></td></tr>)}</tbody></table>
         </ListPanel>
         <div className="form-card">

@@ -1,8 +1,16 @@
-import type { Customer, DashboardMetrics, Invoice, Order, Product, SettingsData, User } from './types';
+import type { Customer, DashboardMetrics, Invoice, Order, PaginatedResponse, PaginationMeta, Product, SettingsData, User } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
 
 type ApiList<T> = { success: boolean; data: T[] };
+type ApiPaginatedList<T> = { success: boolean; data: T[]; pagination?: PaginationMeta };
+
+const DEFAULT_PAGINATION: PaginationMeta = {
+  page: 1,
+  per_page: 20,
+  total: 0,
+  total_pages: 1,
+};
 
 async function request<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(options.headers ?? {});
@@ -31,8 +39,20 @@ export const login = (email: string, password: string) =>
 export const fetchMe = (token: string) => request<{ success: boolean; user: User }>('/me.php', {}, token);
 export const fetchDashboard = (token: string) => request<DashboardMetrics>('/admin.php?resource=dashboard', {}, token);
 
-export const fetchProducts = async (token: string, search = '') =>
-  (await request<{ success: boolean; data: Product[] }>(`/products.php?search=${encodeURIComponent(search)}`, {}, token)).data;
+export const fetchProducts = async (token: string, search = '', page = 1, perPage = 20): Promise<PaginatedResponse<Product>> => {
+  const query = new URLSearchParams({ search, page: String(page), per_page: String(perPage) });
+  const result = await request<ApiPaginatedList<Product>>(`/products.php?${query.toString()}`, {}, token);
+
+  return {
+    data: result.data,
+    pagination: result.pagination ?? {
+      ...DEFAULT_PAGINATION,
+      page,
+      per_page: perPage,
+      total: result.data.length,
+    },
+  };
+};
 
 export const fetchCustomers = async (token: string, search = '', status = '') =>
   (await request<ApiList<Customer>>(`/admin.php?resource=customers&search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`, {}, token)).data;
@@ -44,8 +64,20 @@ export const approveCustomer = (token: string, customer_id: number) =>
     token,
   );
 
-export const fetchOrders = async (token: string, search = '') =>
-  (await request<{ success: boolean; data: Order[] }>(`/orders.php?search=${encodeURIComponent(search)}`, {}, token)).data;
+export const fetchOrders = async (token: string, search = '', page = 1, perPage = 20): Promise<PaginatedResponse<Order>> => {
+  const query = new URLSearchParams({ search, page: String(page), per_page: String(perPage) });
+  const result = await request<ApiPaginatedList<Order>>(`/orders.php?${query.toString()}`, {}, token);
+
+  return {
+    data: result.data,
+    pagination: result.pagination ?? {
+      ...DEFAULT_PAGINATION,
+      page,
+      per_page: perPage,
+      total: result.data.length,
+    },
+  };
+};
 
 export const updateOrderStatus = (token: string, order_id: string, status: string) =>
   request<{ success: boolean; message: string }>(
@@ -54,8 +86,20 @@ export const updateOrderStatus = (token: string, order_id: string, status: strin
     token,
   );
 
-export const fetchInvoices = async (token: string, search = '') =>
-  (await request<{ success: boolean; data: Invoice[] }>(`/invoices.php?search=${encodeURIComponent(search)}`, {}, token)).data;
+export const fetchInvoices = async (token: string, search = '', page = 1, perPage = 20): Promise<PaginatedResponse<Invoice>> => {
+  const query = new URLSearchParams({ search, page: String(page), per_page: String(perPage) });
+  const result = await request<ApiPaginatedList<Invoice>>(`/invoices.php?${query.toString()}`, {}, token);
+
+  return {
+    data: result.data,
+    pagination: result.pagination ?? {
+      ...DEFAULT_PAGINATION,
+      page,
+      per_page: perPage,
+      total: result.data.length,
+    },
+  };
+};
 
 export const markInvoicePaid = (token: string, invoice_id: string) =>
   request<{ success: boolean; message: string }>(
