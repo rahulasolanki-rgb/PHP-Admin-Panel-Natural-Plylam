@@ -10,8 +10,27 @@ $customer_id = $_GET['id'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($user['role'] === 'Sales Person' && !$customer_id) {
-        $where = ['sales_person_id = ?'];
-        $params = [$user['id']];
+        $where = [];
+        $params = [];
+
+        $scope = strtolower(trim((string)($_GET['scope'] ?? 'mine')));
+        if ($scope !== 'mine') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Invalid scope.']);
+            exit;
+        }
+
+        $where[] = 'sales_person_id = ?';
+        $params[] = $user['id'];
+
+        $status = trim((string)($_GET['status'] ?? ''));
+        if ($status !== '') {
+            if (strcasecmp($status, 'approved') === 0) {
+                $status = 'Approved';
+            }
+            $where[] = 'status = ?';
+            $params[] = $status;
+        }
 
         $search = trim((string)($_GET['search'] ?? ''));
         if ($search !== '') {
@@ -41,9 +60,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance, pricing_type, status FROM customers' . $where_sql . ' ORDER BY name ASC LIMIT ? OFFSET ?');
         $stmt->execute($data_params);
 
+        $customers = $stmt->fetchAll();
+
         echo json_encode([
             'success' => true,
-            'data' => $stmt->fetchAll(),
+            'data' => array_map(static function ($customer) {
+                $customer['pricing_type'] = (int)($customer['pricing_type'] ?? 1);
+                return $customer;
+            }, $customers),
             'pagination' => [
                 'page' => $page,
                 'per_page' => $per_page,
