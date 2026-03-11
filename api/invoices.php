@@ -1,5 +1,6 @@
 <?php
 require_once 'auth_middleware.php';
+require_once '../includes/functions.php';
 header('Content-Type: application/json');
 
 $user = authenticate_request();
@@ -70,6 +71,41 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 try {
+    $invoice_id = trim((string)($_GET['id'] ?? ''));
+    if ($invoice_id !== '') {
+        $stmt = $pdo->prepare('SELECT i.*, c.name AS customer_name, c.address AS customer_address, c.phone AS customer_phone, c.sales_person_id, o.sales_person_id AS order_sales_person_id, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN customers c ON c.id = i.customer_id JOIN orders o ON o.id = i.order_id WHERE i.id = ? LIMIT 1');
+        $stmt->execute([$invoice_id]);
+        $invoice = $stmt->fetch();
+
+        if (!$invoice) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Invoice not found.']);
+            exit;
+        }
+
+        $is_customer_owner = ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && (int)$invoice['customer_id'] === (int)$user['customer_id'];
+        $is_sales_owner = $user['role'] === 'Sales Person' && ((int)$invoice['sales_person_id'] === (int)$user['id'] || (int)$invoice['order_sales_person_id'] === (int)$user['id']);
+        $is_admin = in_array($user['role'], ['Manager', 'Super Admin', 'Admin / Owner'], true);
+
+        if (!$is_customer_owner && !$is_sales_owner && !$is_admin) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Forbidden']);
+            exit;
+        }
+
+        $stmt_items = $pdo->prepare('SELECT product_id, productName, quantity, unitPrice FROM order_items WHERE order_id = ?');
+        $stmt_items->execute([$invoice['order_id']]);
+
+        $invoice['pricing_type'] = (int)($invoice['pricing_type'] ?? 1);
+        $invoice['items'] = $stmt_items->fetchAll();
+        $invoice['company_info'] = get_company_info($pdo);
+        $invoice['can_mark_paid'] = $is_admin && (($invoice['status'] ?? '') !== 'Paid');
+        unset($invoice['sales_person_id'], $invoice['order_sales_person_id']);
+
+        echo json_encode(['success' => true, 'data' => $invoice]);
+        exit;
+    }
+
     $where = [];
     $params = [];
 
