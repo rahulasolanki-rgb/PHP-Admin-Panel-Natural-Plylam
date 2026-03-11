@@ -77,21 +77,38 @@ try {
         $where[] = 'i.customer_id = ?';
         $params[] = $user['customer_id'];
     } elseif ($user['role'] === 'Sales Person') {
+        $scope = strtolower(trim((string)($_GET['scope'] ?? 'assigned')));
+        if (!in_array($scope, ['assigned', 'mine'], true)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Invalid scope.']);
+            exit;
+        }
+
         $customer_id = (int)($_GET['customer_id'] ?? 0);
 
-        if ($customer_id > 0) {
-            $stmt_customer = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
-            $stmt_customer->execute([$customer_id, $user['id']]);
-            if (!$stmt_customer->fetch()) {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Forbidden']);
-                exit;
-            }
-            $where[] = 'i.customer_id = ?';
-            $params[] = $customer_id;
-        } else {
-            $where[] = 'c.sales_person_id = ?';
+        if ($scope === 'mine') {
+            $where[] = 'o.sales_person_id = ?';
             $params[] = $user['id'];
+
+            if ($customer_id > 0) {
+                $where[] = 'i.customer_id = ?';
+                $params[] = $customer_id;
+            }
+        } else {
+            if ($customer_id > 0) {
+                $stmt_customer = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
+                $stmt_customer->execute([$customer_id, $user['id']]);
+                if (!$stmt_customer->fetch()) {
+                    http_response_code(403);
+                    echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                    exit;
+                }
+                $where[] = 'i.customer_id = ?';
+                $params[] = $customer_id;
+            } else {
+                $where[] = 'c.sales_person_id = ?';
+                $params[] = $user['id'];
+            }
         }
     } elseif (!in_array($user['role'], ['Manager', 'Super Admin', 'Admin / Owner'], true)) {
         http_response_code(403);
@@ -145,7 +162,10 @@ try {
 
     echo json_encode([
         'success' => true,
-        'data' => $stmt->fetchAll(),
+        'data' => array_map(static function ($invoice) {
+                $invoice['pricing_type'] = (int)($invoice['pricing_type'] ?? 1);
+                return $invoice;
+            }, $stmt->fetchAll()),
         'pagination' => [
             'page' => $page,
             'per_page' => $per_page,
