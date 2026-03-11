@@ -57,6 +57,38 @@ export type Invoice = {
   status: string;
 };
 
+export type OrderLineItem = {
+  product_id: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export type OrderDetails = Order & {
+  paymentStatus?: string;
+  items: OrderLineItem[];
+};
+
+export type InvoiceDetails = Invoice & {
+  sub_total?: number;
+  cgst?: number;
+  sgst?: number;
+  can_mark_paid?: boolean;
+  items: OrderLineItem[];
+};
+
+export type Pagination = {
+  page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
+};
+
+export type PaginatedResult<T> = {
+  data: T[];
+  pagination: Pagination;
+};
+
 export type SettingsData = {
   name: string;
   gstin: string;

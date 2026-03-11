@@ -1,8 +1,22 @@
-import type { Customer, DashboardMetrics, Invoice, Order, Product, SettingsData, User } from './types';
+import type {
+  Customer,
+  DashboardMetrics,
+  Invoice,
+  InvoiceDetails,
+  Order,
+  OrderDetails,
+  PaginatedResult,
+  Pagination,
+  Product,
+  SettingsData,
+  User,
+} from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
 
 type ApiList<T> = { success: boolean; data: T[] };
+
+type ApiPaginatedList<T> = { success: boolean; data: T[]; pagination: Pagination };
 
 async function request<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(options.headers ?? {});
@@ -44,8 +58,19 @@ export const approveCustomer = (token: string, customer_id: number) =>
     token,
   );
 
-export const fetchOrders = async (token: string, search = '') =>
-  (await request<{ success: boolean; data: Order[] }>(`/orders.php?search=${encodeURIComponent(search)}`, {}, token)).data;
+export const fetchOrders = async (token: string, search = '', page = 1, perPage = 20): Promise<PaginatedResult<Order>> => {
+  const query = new URLSearchParams({
+    search,
+    page: String(page),
+    per_page: String(perPage),
+  });
+
+  const result = await request<ApiPaginatedList<Order>>(`/orders.php?${query.toString()}`, {}, token);
+  return { data: result.data, pagination: result.pagination };
+};
+
+export const fetchOrderDetails = async (token: string, orderId: string): Promise<OrderDetails> =>
+  request<OrderDetails>(`/orders.php?id=${encodeURIComponent(orderId)}`, {}, token);
 
 export const updateOrderStatus = (token: string, order_id: string, status: string) =>
   request<{ success: boolean; message: string }>(
@@ -54,8 +79,21 @@ export const updateOrderStatus = (token: string, order_id: string, status: strin
     token,
   );
 
-export const fetchInvoices = async (token: string, search = '') =>
-  (await request<{ success: boolean; data: Invoice[] }>(`/invoices.php?search=${encodeURIComponent(search)}`, {}, token)).data;
+export const fetchInvoices = async (token: string, search = '', page = 1, perPage = 20): Promise<PaginatedResult<Invoice>> => {
+  const query = new URLSearchParams({
+    search,
+    page: String(page),
+    per_page: String(perPage),
+  });
+
+  const result = await request<ApiPaginatedList<Invoice>>(`/invoices.php?${query.toString()}`, {}, token);
+  return { data: result.data, pagination: result.pagination };
+};
+
+export const fetchInvoiceDetails = async (token: string, invoiceId: string): Promise<InvoiceDetails> => {
+  const result = await request<{ success: boolean; data: InvoiceDetails }>(`/invoices.php?id=${encodeURIComponent(invoiceId)}`, {}, token);
+  return result.data;
+};
 
 export const markInvoicePaid = (token: string, invoice_id: string) =>
   request<{ success: boolean; message: string }>(
