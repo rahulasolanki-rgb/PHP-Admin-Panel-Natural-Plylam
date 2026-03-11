@@ -10,10 +10,51 @@ $customer_id = $_GET['id'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($user['role'] === 'Sales Person' && !$customer_id) {
-        $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance, pricing_type, status FROM customers WHERE sales_person_id = ?');
-        $stmt->execute([$user['id']]);
-        echo json_encode($stmt->fetchAll());
-    } elseif ($user['role'] === 'Sales Person' && $customer_id) {
+        $where = ['sales_person_id = ?'];
+        $params = [$user['id']];
+
+        $search = trim((string)($_GET['search'] ?? ''));
+        if ($search !== '') {
+            $where[] = '(id LIKE ? OR name LIKE ? OR contactPerson LIKE ? OR phone LIKE ? OR email LIKE ?)';
+            $search_param = '%' . $search . '%';
+            $params[] = $search_param;
+            $params[] = $search_param;
+            $params[] = $search_param;
+            $params[] = $search_param;
+            $params[] = $search_param;
+        }
+
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $per_page = max(1, min(100, (int)($_GET['per_page'] ?? 20)));
+        $offset = ($page - 1) * $per_page;
+
+        $where_sql = ' WHERE ' . implode(' AND ', $where);
+
+        $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM customers' . $where_sql);
+        $count_stmt->execute($params);
+        $total = (int)$count_stmt->fetchColumn();
+
+        $data_params = $params;
+        $data_params[] = $per_page;
+        $data_params[] = $offset;
+
+        $stmt = $pdo->prepare('SELECT id, name, contactPerson, phone, email, outstandingBalance, pricing_type, status FROM customers' . $where_sql . ' ORDER BY name ASC LIMIT ? OFFSET ?');
+        $stmt->execute($data_params);
+
+        echo json_encode([
+            'success' => true,
+            'data' => $stmt->fetchAll(),
+            'pagination' => [
+                'page' => $page,
+                'per_page' => $per_page,
+                'total' => $total,
+                'total_pages' => (int)ceil($total / $per_page),
+            ],
+        ]);
+        exit;
+    }
+
+    if ($user['role'] === 'Sales Person' && $customer_id) {
         $stmt = $pdo->prepare('SELECT * FROM customers WHERE id = ? AND sales_person_id = ?');
         $stmt->execute([$customer_id, $user['id']]);
         $customer = $stmt->fetch();
@@ -30,7 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $customer['images'] = get_customer_images($pdo, (int)$customer_id);
 
         echo json_encode($customer);
-    } elseif (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $action === 'me') {
+        exit;
+    }
+
+    if (($user['role'] === 'Customer' || $user['role'] === 'Sub-user') && $action === 'me') {
         $stmt = $pdo->prepare('SELECT * FROM customers WHERE id = ?');
         $stmt->execute([$user['customer_id']]);
         $profile = $stmt->fetch();
@@ -41,10 +85,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $profile['images'] = get_customer_images($pdo, (int)$user['customer_id']);
 
         echo json_encode($profile);
-    } else {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Forbidden or invalid request.']);
+        exit;
     }
+
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Forbidden or invalid request.']);
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'upload_image') {
     if (!in_array($user['role'], ['Customer', 'Sub-user', 'Sales Person', 'Super Admin', 'Admin / Owner', 'Manager'], true)) {
         http_response_code(403);

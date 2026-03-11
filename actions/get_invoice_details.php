@@ -25,6 +25,7 @@ $stmt_items->execute([$invoice['order_id']]);
 $items = $stmt_items->fetchAll();
 
 $company_info = get_company_info($pdo);
+$can_mark_paid = in_array(($_SESSION['user']['role'] ?? ''), ['Manager', 'Super Admin', 'Admin / Owner'], true) && (($invoice['status'] ?? '') !== 'Paid');
 ?>
 <div class="flex items-start justify-between p-4 border-b dark:border-gray-700">
     <div>
@@ -90,6 +91,12 @@ $company_info = get_company_info($pdo);
 </div>
 
 <div class="p-4 bg-gray-50 border-t flex justify-end gap-3 dark:bg-gray-800/50 dark:border-gray-700">
+    <?php if ($can_mark_paid): ?>
+        <form action="<?= BASE_PATH ?>/actions/mark_invoice_paid.php" method="POST" onsubmit="return confirm('Mark this invoice as paid?');">
+            <input type="hidden" name="invoice_id" value="<?= htmlspecialchars($invoice['id']) ?>">
+            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">Mark as Paid</button>
+        </form>
+    <?php endif; ?>
     <button onclick="downloadInvoiceAsPdf()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Download PDF</button>
     <button id="share-invoice-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hidden dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">Share</button>
 </div>

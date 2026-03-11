@@ -5,40 +5,154 @@ header('Content-Type: application/json');
 $user = authenticate_request();
 $pdo = pdo_connect_mysql();
 
-try {
-    if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
-        $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.sub_total, i.status, i.cgst, i.sgst, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN orders o ON o.id = i.order_id WHERE i.customer_id = ? ORDER BY i.issue_date DESC');
-        $stmt->execute([$user['customer_id']]);
-        echo json_encode($stmt->fetchAll());
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_GET['action'] ?? '';
+
+    if ($action !== 'mark_paid') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid action.']);
         exit;
     }
 
-    if ($user['role'] === 'Sales Person') {
-        $customer_id = $_GET['customer_id'] ?? null;
+    if (!in_array($user['role'], ['Manager', 'Super Admin', 'Admin / Owner'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Forbidden']);
+        exit;
+    }
 
-        if ($customer_id) {
-            $stmt = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
-            $stmt->execute([$customer_id, $user['id']]);
-            if (!$stmt->fetch()) {
+    $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+    $invoice_id = trim((string)($payload['invoice_id'] ?? ($_POST['invoice_id'] ?? '')));
+
+    if ($invoice_id === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'invoice_id is required.']);
+        exit;
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare('SELECT id, order_id, status FROM invoices WHERE id = ? LIMIT 1');
+        $stmt->execute([$invoice_id]);
+        $invoice = $stmt->fetch();
+
+        if (!$invoice) {
+            $pdo->rollBack();
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Invoice not found.']);
+            exit;
+        }
+
+        if ($invoice['status'] !== 'Paid') {
+            $stmt_invoice = $pdo->prepare("UPDATE invoices SET status = 'Paid' WHERE id = ?");
+            $stmt_invoice->execute([$invoice_id]);
+        }
+
+        $stmt_order = $pdo->prepare("UPDATE orders SET paymentStatus = 'Paid' WHERE id = ?");
+        $stmt_order->execute([$invoice['order_id']]);
+
+        $pdo->commit();
+        echo json_encode(['success' => true, 'message' => 'Invoice marked as paid.', 'invoice_id' => $invoice_id]);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Failed to mark invoice as paid.']);
+    }
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
+    exit;
+}
+
+try {
+    $where = [];
+    $params = [];
+
+    if ($user['role'] === 'Customer' || $user['role'] === 'Sub-user') {
+        $where[] = 'i.customer_id = ?';
+        $params[] = $user['customer_id'];
+    } elseif ($user['role'] === 'Sales Person') {
+        $customer_id = (int)($_GET['customer_id'] ?? 0);
+
+        if ($customer_id > 0) {
+            $stmt_customer = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
+            $stmt_customer->execute([$customer_id, $user['id']]);
+            if (!$stmt_customer->fetch()) {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'message' => 'Forbidden']);
                 exit;
             }
-
-            $stmt_inv = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.status, c.name AS customer_name, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN customers c ON c.id = i.customer_id JOIN orders o ON o.id = i.order_id WHERE i.customer_id = ? ORDER BY i.issue_date DESC');
-            $stmt_inv->execute([$customer_id]);
-            echo json_encode($stmt_inv->fetchAll());
-            exit;
+            $where[] = 'i.customer_id = ?';
+            $params[] = $customer_id;
+        } else {
+            $where[] = 'c.sales_person_id = ?';
+            $params[] = $user['id'];
         }
-
-        $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.status, c.name AS customer_name, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN customers c ON c.id = i.customer_id JOIN orders o ON o.id = i.order_id WHERE c.sales_person_id = ? ORDER BY i.issue_date DESC');
-        $stmt->execute([$user['id']]);
-        echo json_encode($stmt->fetchAll());
+    } elseif (!in_array($user['role'], ['Manager', 'Super Admin', 'Admin / Owner'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Forbidden']);
         exit;
     }
 
-    http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Forbidden']);
+    $status = trim((string)($_GET['status'] ?? ''));
+    if ($status !== '') {
+        $where[] = 'i.status = ?';
+        $params[] = $status;
+    }
+
+    $search = trim((string)($_GET['search'] ?? ''));
+    if ($search !== '') {
+        $where[] = '(i.id LIKE ? OR i.order_id LIKE ? OR c.name LIKE ?)';
+        $search_param = '%' . $search . '%';
+        $params[] = $search_param;
+        $params[] = $search_param;
+        $params[] = $search_param;
+    }
+
+    $from_date = trim((string)($_GET['from_date'] ?? ''));
+    if ($from_date !== '') {
+        $where[] = 'DATE(i.issue_date) >= ?';
+        $params[] = $from_date;
+    }
+
+    $to_date = trim((string)($_GET['to_date'] ?? ''));
+    if ($to_date !== '') {
+        $where[] = 'DATE(i.issue_date) <= ?';
+        $params[] = $to_date;
+    }
+
+    $page = max(1, (int)($_GET['page'] ?? 1));
+    $per_page = max(1, min(100, (int)($_GET['per_page'] ?? 20)));
+    $offset = ($page - 1) * $per_page;
+
+    $where_sql = count($where) ? ' WHERE ' . implode(' AND ', $where) : '';
+
+    $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM invoices i JOIN customers c ON c.id = i.customer_id JOIN orders o ON o.id = i.order_id' . $where_sql);
+    $count_stmt->execute($params);
+    $total = (int)$count_stmt->fetchColumn();
+
+    $data_params = $params;
+    $data_params[] = $per_page;
+    $data_params[] = $offset;
+
+    $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.issue_date, i.due_date, i.grand_total, i.sub_total, i.status, i.cgst, i.sgst, c.name AS customer_name, COALESCE(i.pricing_type, o.pricing_type, 1) AS pricing_type FROM invoices i JOIN customers c ON c.id = i.customer_id JOIN orders o ON o.id = i.order_id' . $where_sql . ' ORDER BY i.issue_date DESC LIMIT ? OFFSET ?');
+    $stmt->execute($data_params);
+
+    echo json_encode([
+        'success' => true,
+        'data' => $stmt->fetchAll(),
+        'pagination' => [
+            'page' => $page,
+            'per_page' => $per_page,
+            'total' => $total,
+            'total_pages' => (int)ceil($total / $per_page),
+        ],
+    ]);
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Failed to fetch invoices.']);

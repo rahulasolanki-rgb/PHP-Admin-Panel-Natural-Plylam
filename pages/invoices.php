@@ -6,8 +6,14 @@ $stmt = $pdo->query("
     JOIN orders o ON o.id = i.order_id 
     ORDER BY i.issue_date DESC");
 $invoices = $stmt->fetchAll();
+$paid_result = $_GET['paid'] ?? null;
 ?>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <?php if ($paid_result !== null): ?>
+        <div class="mb-4 rounded-lg border px-4 py-3 text-sm <?= $paid_result === '1' ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200' : 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200' ?>">
+            <?= $paid_result === '1' ? 'Invoice marked as paid.' : 'Could not update invoice payment status.' ?>
+        </div>
+    <?php endif; ?>
     <div class="space-y-4">
     <?php foreach($invoices as $invoice): ?>
         <?php 

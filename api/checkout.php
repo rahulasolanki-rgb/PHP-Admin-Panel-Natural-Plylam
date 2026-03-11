@@ -75,7 +75,7 @@ try {
         exit;
     }
 
-    $result = create_order_for_customer($pdo, $checkout_context['customer_id'], $items);
+    $result = create_order_for_customer($pdo, $checkout_context['customer_id'], $items, $user);
 
     $stmt_clear = $pdo->prepare('DELETE FROM cart_items WHERE user_id = ?');
     $stmt_clear->execute([$checkout_context['user_id']]);

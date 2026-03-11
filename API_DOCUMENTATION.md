@@ -341,7 +341,7 @@ Clears the whole cart.
 #### `POST /api/checkout.php`
 Creates an order from cart items and clears the cart.
 
-- **Sales Person support:** include `customer_id` in request JSON (or query) to checkout cart for an assigned customer.
+- **Sales Person support:** include `customer_id` in request JSON (or query) to checkout cart for an assigned customer. Orders created this way set `sales_person_id` to the authenticated sales user.
 
 **Success response (201)**
 ```json
@@ -357,9 +357,14 @@ Creates an order from cart items and clears the cart.
 #### `POST /api/orders.php`
 Creates a direct order (without cart).
 
+- **Roles:** `Customer`, `Sub-user`, `Sales Person`.
+- **Sales Person support:** include `customer_id` in request JSON to create an order on behalf of an assigned customer.
+- **sales_person_id behavior:** this field is set only when a sales person creates the order; for customer/sub-user created orders it remains `null`.
+
 - **Request Body (JSON):**
   ```json
   {
+    "customer_id": 5,
     "items": [
       { "product_id": "PLY-001", "quantity": 10 },
       { "product_id": "TIM-001", "quantity": 5 }
@@ -449,21 +454,48 @@ Fetches one order with order items.
 ### Invoices
 
 #### `GET /api/invoices.php`
-Fetches invoices for the logged-in customer.
+Fetches invoices for the authenticated user scope:
+- Customer/Sub-user: own invoices
+- Sales Person: assigned customers
+- Manager/Super Admin/Admin / Owner: all invoices
+
+- **Query Params (optional):** `page`, `per_page`, `status`, `search`, `from_date`, `to_date`, and for sales reps `customer_id`.
 
 **Success response (200)**
 ```json
-[
-  {
-    "id": "INV-0001",
-    "order_id": "ORD-20250101-0002",
-    "issue_date": "2025-01-02",
-    "due_date": "2025-01-30",
-    "grand_total": "32500.00",
-    "status": "Unpaid",
-    "pricing_type": 2
+{
+  "success": true,
+  "data": [
+    {
+      "id": "INV-0001",
+      "order_id": "ORD-20250101-0002",
+      "issue_date": "2025-01-02",
+      "due_date": "2025-01-30",
+      "grand_total": "32500.00",
+      "status": "Due",
+      "pricing_type": 2
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
   }
-]
+}
+```
+
+#### `POST /api/invoices.php?action=mark_paid`
+Marks an invoice as paid.
+
+- **Allowed roles:** `Manager`, `Super Admin`, `Admin / Owner`
+- **Request Body (JSON or form-data):**
+  - `invoice_id` (required)
+- **Side effect:** also updates related `orders.paymentStatus` to `Paid` for consistency.
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Invoice marked as paid.", "invoice_id": "INV-0001" }
 ```
 
 ### Profile
@@ -557,20 +589,31 @@ _Requires Sales Person token._
 #### `GET /api/customers.php`
 Lists customers assigned to logged-in sales representative.
 
+- **Query Params (optional):** `search`, `page`, `per_page`.
+
 **Success response (200)**
 ```json
-[
-  {
-    "id": 5,
-    "name": "Acme Pvt Ltd",
-    "contactPerson": "John Doe",
-    "phone": "+91-9000000000",
-    "email": "accounts@acme.com",
-    "outstandingBalance": "10000.00",
-    "pricing_type": 2,
-    "status": "Approved"
+{
+  "success": true,
+  "data": [
+    {
+      "id": 5,
+      "name": "Acme Pvt Ltd",
+      "contactPerson": "John Doe",
+      "phone": "+91-9000000000",
+      "email": "accounts@acme.com",
+      "outstandingBalance": "10000.00",
+      "pricing_type": 2,
+      "status": "Approved"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
   }
-]
+}
 ```
 
 #### `GET /api/customers.php?id={customer_id}`
@@ -630,25 +673,45 @@ Supports `page`, `per_page`, `status`, `search`, `from_date`, `to_date` and (for
 ### Invoices
 
 #### `GET /api/invoices.php`
-Lists invoices for assigned customers.
+Lists invoices visible to the authenticated user role with pagination.
 
 #### `GET /api/invoices.php?customer_id={customer_id}`
-Lists invoices for a single assigned customer.
+For Sales Person users, lists invoices for one assigned customer.
 
-**Success response (200)**
+#### `GET /api/invoices.php` filters/pagination
+Supports `page`, `per_page`, `status`, `search`, `from_date`, `to_date` and (for sales) `customer_id`.
+
+#### `POST /api/invoices.php?action=mark_paid`
+For `Manager`, `Super Admin`, `Admin / Owner` only. Marks invoice as paid and updates related order `paymentStatus` to `Paid`.
+
+**GET success response (200)**
 ```json
-[
-  {
-    "id": "INV-0001",
-    "order_id": "ORD-20250101-0002",
-    "issue_date": "2025-01-02",
-    "due_date": "2025-01-30",
-    "grand_total": "32500.00",
-    "status": "Unpaid",
-    "customer_name": "Acme Pvt Ltd",
-    "pricing_type": 2
+{
+  "success": true,
+  "data": [
+    {
+      "id": "INV-0001",
+      "order_id": "ORD-20250101-0002",
+      "issue_date": "2025-01-02",
+      "due_date": "2025-01-30",
+      "grand_total": "32500.00",
+      "status": "Due",
+      "customer_name": "Acme Pvt Ltd",
+      "pricing_type": 2
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
   }
-]
+}
+```
+
+**POST success response (200)**
+```json
+{ "success": true, "message": "Invoice marked as paid.", "invoice_id": "INV-0001" }
 ```
 
 ### Products
@@ -684,6 +747,19 @@ Lists active products with stock quantity for sales users, including pagination/
     "total_pages": 6
   }
 }
+```
+
+#### `POST /api/invoices.php?action=mark_paid`
+Marks an invoice as paid.
+
+- **Allowed roles:** `Manager`, `Super Admin`, `Admin / Owner`
+- **Request Body (JSON or form-data):**
+  - `invoice_id` (required)
+- **Side effect:** also updates related `orders.paymentStatus` to `Paid` for consistency.
+
+**Success response (200)**
+```json
+{ "success": true, "message": "Invoice marked as paid.", "invoice_id": "INV-0001" }
 ```
 
 ### Profile
