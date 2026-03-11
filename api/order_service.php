@@ -21,7 +21,7 @@ function fetch_customer_context(PDO $pdo, int $customer_id): array {
     return $customer_data;
 }
 
-function create_order_for_customer(PDO $pdo, int $customer_id, array $items): array {
+function create_order_for_customer(PDO $pdo, int $customer_id, array $items, ?array $creator = null): array {
     if (empty($items)) {
         throw new InvalidArgumentException('Order items are required.');
     }
@@ -48,13 +48,12 @@ function create_order_for_customer(PDO $pdo, int $customer_id, array $items): ar
         $pricing_type = (int)$customer_data['pricing_type'];
         $price_column = build_price_column_for_tier($pricing_type);
 
-        $sales_person_id = $customer_data['sales_person_id'] ?? null;
+        $sales_person_id = null;
         $sales_person_name = 'Unassigned';
 
-        if ($sales_person_id) {
-            $stmt_sp = $pdo->prepare('SELECT name FROM users WHERE id = ?');
-            $stmt_sp->execute([$sales_person_id]);
-            $sales_person_name = $stmt_sp->fetchColumn() ?: 'Unassigned';
+        if (($creator['role'] ?? '') === 'Sales Person') {
+            $sales_person_id = (int)($creator['id'] ?? 0);
+            $sales_person_name = trim((string)($creator['name'] ?? '')) ?: 'Sales Person';
         }
 
         $product_ids = array_column($sanitized_items, 'product_id');

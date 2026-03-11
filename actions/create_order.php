@@ -14,8 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $customer_id = (int)($_POST['customer_id'] ?? 0);
     $items = $_POST['items'] ?? [];
-    $user_id = $_SESSION['user']['id'];
-    $user_name = $_SESSION['user']['name'];
+    $user_id = (int)$_SESSION['user']['id'];
+    $user_name = (string)$_SESSION['user']['name'];
+    $user_role = (string)($_SESSION['user']['role'] ?? '');
 
     try {
         $stmt_cust = $pdo->prepare("SELECT name, status, pricing_type FROM customers WHERE id = ?");
@@ -60,9 +61,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $order_id = 'ORD-' . time();
+        $sales_person_id = null;
+        $sales_person_name = 'Unassigned';
+
+        if ($user_role === 'Sales Person') {
+            $sales_person_id = $user_id;
+            $sales_person_name = $user_name;
+        }
+
         $sql_order = "INSERT INTO orders (id, customerName, amount, status, paymentStatus, salesPerson, customer_id, sales_person_id, pricing_type) VALUES (?, ?, ?, 'Created', 'Credit', ?, ?, ?, ?)";
         $stmt_order = $pdo->prepare($sql_order);
-        $stmt_order->execute([$order_id, $customer['name'], $total_amount, $user_name, $customer_id, $user_id, $pricing_type]);
+        $stmt_order->execute([$order_id, $customer['name'], $total_amount, $sales_person_name, $customer_id, $sales_person_id, $pricing_type]);
 
         $sql_items = "INSERT INTO order_items (order_id, product_id, productName, quantity, unitPrice) VALUES (?, ?, ?, ?, ?)";
         $stmt_items = $pdo->prepare($sql_items);

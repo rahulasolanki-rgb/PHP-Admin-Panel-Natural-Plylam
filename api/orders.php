@@ -169,16 +169,35 @@ $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customers c ON c
         }
     }
 
-    if ($user['role'] !== 'Customer' && $user['role'] !== 'Sub-user') {
+    if (!in_array($user['role'], ['Customer', 'Sub-user', 'Sales Person'], true)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Only customers can create orders.']);
+        echo json_encode(['success' => false, 'message' => 'Only customers and sales persons can create orders.']);
         exit;
     }
 
-    $data = json_decode(file_get_contents('php://input'), true);
+    $data = json_decode(file_get_contents('php://input'), true) ?? [];
+
+    $target_customer_id = (int)($user['customer_id'] ?? 0);
+    if ($user['role'] === 'Sales Person') {
+        $target_customer_id = (int)($data['customer_id'] ?? 0);
+
+        if ($target_customer_id <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'customer_id is required for sales person order creation.']);
+            exit;
+        }
+
+        $stmt_customer = $pdo->prepare('SELECT id FROM customers WHERE id = ? AND sales_person_id = ?');
+        $stmt_customer->execute([$target_customer_id, $user['id']]);
+        if (!$stmt_customer->fetch()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Customer is not assigned to this sales person.']);
+            exit;
+        }
+    }
 
     try {
-        $result = create_order_for_customer($pdo, (int)$user['customer_id'], $data['items'] ?? []);
+        $result = create_order_for_customer($pdo, $target_customer_id, $data['items'] ?? [], $user);
         http_response_code(201);
         echo json_encode(['success' => true, 'message' => 'Order created successfully.', 'order_id' => $result['order_id'], 'amount' => $result['amount'], 'pricing_type' => $result['pricing_type']]);
     } catch (InvalidArgumentException $e) {

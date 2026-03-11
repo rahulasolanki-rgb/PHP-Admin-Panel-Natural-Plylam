@@ -2,12 +2,12 @@
 
 // --- Permissions ---
 const PERMISSIONS = [
-    'Super Admin' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'user-management', 'settings'],
-    'Admin / Owner' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'settings'],
-    'Manager' => ['dashboard', 'orders', 'products', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports'],
-    'Sales Person' => ['dashboard', 'orders', 'customers', 'products', 'settings'],
-    'Customer' => ['dashboard', 'orders', 'products', 'settings'],
-    'Sub-user' => ['dashboard', 'orders', 'products', 'settings'],
+    'Super Admin' => ['dashboard', 'orders', 'products', 'product-form', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'user-management', 'settings'],
+    'Admin / Owner' => ['dashboard', 'orders', 'products', 'product-form', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports', 'settings'],
+    'Manager' => ['dashboard', 'orders', 'products', 'product-form', 'categories', 'inventory', 'customers', 'sales-persons', 'invoices', 'reports'],
+    'Sales Person' => ['dashboard', 'orders', 'customers', 'products', 'product-form', 'settings'],
+    'Customer' => ['dashboard', 'orders', 'products', 'product-form', 'settings'],
+    'Sub-user' => ['dashboard', 'orders', 'products', 'product-form', 'settings'],
 ];
 
 function get_allowed_views($role) {
