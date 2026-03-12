@@ -1,5 +1,4 @@
 <?php
-// Mock data for settings. In a real app, this would be fetched from the database.
 $company_info = get_company_info($pdo);
 $tally_config = [
     'ip_address' => $company_info['tally_ip'] ?? '192.168.1.100',
