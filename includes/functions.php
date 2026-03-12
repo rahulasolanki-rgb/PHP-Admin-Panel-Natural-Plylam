@@ -163,25 +163,6 @@ function ensure_settings_table_columns($pdo) {
 function get_company_info($pdo) {
 
     try {
-        // Ensure settings table exists (for demo purposes, we check/create here)
-        $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
-            id INT PRIMARY KEY DEFAULT 1,
-            company_name VARCHAR(255),
-            gstin VARCHAR(20),
-            phone VARCHAR(20),
-            address TEXT,
-            logo_url VARCHAR(255),
-            tally_ip VARCHAR(50),
-            tally_port VARCHAR(10),
-            tally_company VARCHAR(255),
-            pricing_label_1 VARCHAR(50) NOT NULL DEFAULT 'Retail',
-            pricing_label_2 VARCHAR(50) NOT NULL DEFAULT 'Bulk',
-            pricing_label_3 VARCHAR(50) NOT NULL DEFAULT 'Wholesale',
-            pricing_label_4 VARCHAR(50) NOT NULL DEFAULT 'Distributor'
-        )");
-
-        ensure_settings_table_columns($pdo);
-
         $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
         $settings = $stmt ? $stmt->fetch() : false;
 
@@ -210,18 +191,6 @@ function get_company_info($pdo) {
     } catch (PDOException $e) {
         // Fallback if DB is not ready
     }
-
-    return [
-        'name' => 'Timber Inc.',
-        'gstin' => '29AAAAA0000A1Z5',
-        'phone' => '9988776655',
-        'address' => '123 Industrial Area, Bangalore, 560001',
-        'logoUrl' => '',
-        'tally_ip' => '192.168.1.100',
-        'tally_port' => '9000',
-        'tally_company' => 'Natural Plylam (23-24)',
-        'pricing_labels' => get_default_pricing_labels(),
-    ];
 }
 
 function ensure_tally_sync_logs_table($pdo) {
