@@ -829,6 +829,187 @@ Updates logged-in sales profile (`name`, `phone`).
 
 ---
 
+## Admin App Support APIs
+
+All admin app APIs are exposed via `GET/POST /api/admin.php` with either:
+
+- `resource` query parameter for read/list endpoints.
+- `action` query parameter for state-changing endpoints.
+
+> Auth required: Bearer token. These endpoints support `Super Admin`, `Admin / Owner`, `Manager`, and where noted, `Sales Person`.
+
+### Dashboard
+
+#### `GET /api/admin.php?resource=dashboard`
+Returns dashboard KPIs for admin roles and salesperson-specific KPI values for `Sales Person` role.
+
+**Success response (200)**
+```json
+{
+  "monthly_sales": 125000,
+  "new_orders_week": 23,
+  "assigned_customers": 48,
+  "pending_orders_count": 9,
+  "total_outstanding": 340000,
+  "due_invoices_count": 12
+}
+```
+
+### Customers
+
+#### `GET /api/admin.php?resource=customers`
+List customers for admin app, with optional filtering.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`, `Sales Person`
+- **Query params (optional):** `search`, `status`
+
+**Success response (200)**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 12,
+      "name": "Acme Traders",
+      "contactPerson": "John",
+      "phone": "+91-9999999999",
+      "email": "acme@example.com",
+      "outstandingBalance": "25000.00",
+      "status": "Approved",
+      "pricing_type": 2,
+      "sales_person_id": 8,
+      "sales_person_name": "Sales User"
+    }
+  ]
+}
+```
+
+### Users
+
+#### `GET /api/admin.php?resource=users`
+List users for admin management UI.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+- **Query params (optional):** `search`
+
+#### `POST /api/admin.php?action=save_user`
+Create or update user record.
+
+- **Allowed roles:** `Super Admin`, `Manager`
+- **Request body (JSON):**
+  - `id` (optional; send to update existing user)
+  - `name` (required)
+  - `email` (required)
+  - `role` (required)
+  - `phone` (optional)
+  - `status` (optional, default `Active`)
+  - `password` (required for create, optional for update)
+
+### Orders
+
+#### `GET /api/admin.php?resource=orders`
+List orders for admin app with pagination and filters.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`, `Sales Person`
+- **Query params (optional):** `page`, `per_page`, `search`, `status`, `payment_status`, `from_date`, `to_date`
+
+#### `POST /api/admin.php?action=update_order_status`
+Update order status and optionally auto-create invoice when status becomes `Invoiced`.
+
+- **Allowed roles:**
+  - `Approved`: `Sales Person`, `Manager`, `Super Admin`
+  - `Invoiced`: `Manager`, `Super Admin`
+- **Request body (JSON):**
+```json
+{ "order_id": "ORD-20250101-0002", "status": "Approved" }
+```
+
+### Invoices
+
+#### `GET /api/admin.php?resource=invoices`
+List invoices for admin app with pagination and filters.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`, `Sales Person`
+- **Query params (optional):** `page`, `per_page`, `search`, `status`
+
+#### `POST /api/admin.php?action=mark_invoice_paid`
+Mark invoice as paid and sync order payment status.
+
+- **Allowed roles:** `Manager`, `Super Admin`, `Admin / Owner`
+- **Request body (JSON):**
+```json
+{ "invoice_id": "INV-0001" }
+```
+
+### Products & Categories
+
+#### `GET /api/admin.php?resource=products`
+List products for admin catalog screens.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`, `Sales Person`
+- **Query params (optional):** `page`, `per_page`, `search`, `status`, `category_id`, `low_stock_only`
+
+#### `POST /api/admin.php?action=save_product`
+Create or update a product.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+- **Request body (JSON):**
+  - Required: `id`, `name`, `category_id`
+  - Common fields: `stock`, `price`, `price_tier_1..4`, `status`, `priceUnit`, `gstRate`, `reorderLevel`
+
+#### `POST /api/admin.php?action=delete_product`
+Delete a product if it is not referenced in `order_items`.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+- **Request body (JSON):**
+```json
+{ "product_id": "PLY-009" }
+```
+
+#### `GET /api/admin.php?resource=categories`
+Get all categories in ascending name order.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`, `Sales Person`
+
+#### `POST /api/admin.php?action=save_category`
+Create or update category.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+- **Request body (JSON):**
+```json
+{ "name": "Laminates" }
+```
+or update:
+```json
+{ "id": 3, "name": "Decorative Laminates" }
+```
+
+### Settings
+
+#### `GET /api/admin.php?resource=settings`
+Fetch company/tally/pricing-label settings.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+
+#### `POST /api/admin.php?action=save_settings`
+Update settings with `type` based payload.
+
+- **Allowed roles:** `Super Admin`, `Admin / Owner`, `Manager`
+- **`type` values:** `general`, `tally`, `pricing_labels`
+
+### Customer Approval
+
+#### `POST /api/admin.php?action=approve_customer`
+Approves a pending customer and activates related `Customer` and `Sub-user` users.
+
+- **Allowed roles:** `Manager`, `Super Admin`
+- **Request body (JSON):**
+```json
+{ "customer_id": 12 }
+```
+
+---
+
 ## Service Health
 
 ### `GET /api/health.php`
