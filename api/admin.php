@@ -18,6 +18,17 @@ function read_json_payload(): array {
     return is_array($payload) ? $payload : [];
 }
 
+function parse_pagination(array $query): array {
+    $page = max(1, (int)($query['page'] ?? 1));
+    $per_page = max(1, min(100, (int)($query['per_page'] ?? 20)));
+    return [$page, $per_page, ($page - 1) * $per_page];
+}
+
+function parse_bool_flag($value): bool {
+    $normalized = strtolower(trim((string)$value));
+    return in_array($normalized, ['1', 'true', 'yes'], true);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         if ($resource === 'dashboard') {
@@ -134,6 +145,213 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
             $settings = get_company_info($pdo);
             echo json_encode(['success' => true, 'data' => $settings]);
+            exit;
+        }
+
+        if ($resource === 'orders') {
+            if (!$can_manage_admin && $user['role'] !== 'Sales Person') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $where = [];
+            $params = [];
+
+            if ($user['role'] === 'Sales Person') {
+                $where[] = 'o.customer_id IN (SELECT id FROM customers WHERE sales_person_id = ?)';
+                $params[] = $user['id'];
+            }
+
+            $status = trim((string)($_GET['status'] ?? ''));
+            if ($status !== '') {
+                $where[] = 'o.status = ?';
+                $params[] = $status;
+            }
+
+            $payment_status = trim((string)($_GET['payment_status'] ?? ''));
+            if ($payment_status !== '') {
+                $where[] = 'o.paymentStatus = ?';
+                $params[] = $payment_status;
+            }
+
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($search !== '') {
+                $where[] = '(o.id LIKE ? OR o.customerName LIKE ? OR c.name LIKE ?)';
+                $like = '%' . $search . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $from_date = trim((string)($_GET['from_date'] ?? ''));
+            if ($from_date !== '') {
+                $where[] = 'DATE(o.order_date) >= ?';
+                $params[] = $from_date;
+            }
+
+            $to_date = trim((string)($_GET['to_date'] ?? ''));
+            if ($to_date !== '') {
+                $where[] = 'DATE(o.order_date) <= ?';
+                $params[] = $to_date;
+            }
+
+            [$page, $per_page, $offset] = parse_pagination($_GET);
+
+            $where_sql = count($where) ? (' WHERE ' . implode(' AND ', $where)) : '';
+            $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM orders o LEFT JOIN customers c ON c.id = o.customer_id' . $where_sql);
+            $count_stmt->execute($params);
+            $total = (int)$count_stmt->fetchColumn();
+
+            $data_params = $params;
+            $data_params[] = $per_page;
+            $data_params[] = $offset;
+
+            $stmt = $pdo->prepare('SELECT o.id, o.customer_id, o.customerName, o.order_date, o.amount, o.status, o.paymentStatus, o.sales_person_id, o.salesPerson, o.pricing_type, c.name AS customer_name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id' . $where_sql . ' ORDER BY o.order_date DESC LIMIT ? OFFSET ?');
+            $stmt->execute($data_params);
+
+            echo json_encode([
+                'success' => true,
+                'data' => $stmt->fetchAll(),
+                'pagination' => [
+                    'page' => $page,
+                    'per_page' => $per_page,
+                    'total' => $total,
+                    'total_pages' => (int)ceil($total / max(1, $per_page)),
+                ],
+            ]);
+            exit;
+        }
+
+        if ($resource === 'invoices') {
+            if (!$can_manage_admin && $user['role'] !== 'Sales Person') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $where = [];
+            $params = [];
+
+            if ($user['role'] === 'Sales Person') {
+                $where[] = 'c.sales_person_id = ?';
+                $params[] = $user['id'];
+            }
+
+            $status = trim((string)($_GET['status'] ?? ''));
+            if ($status !== '') {
+                $where[] = 'i.status = ?';
+                $params[] = $status;
+            }
+
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($search !== '') {
+                $where[] = '(i.id LIKE ? OR i.order_id LIKE ? OR c.name LIKE ?)';
+                $like = '%' . $search . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            [$page, $per_page, $offset] = parse_pagination($_GET);
+
+            $where_sql = count($where) ? (' WHERE ' . implode(' AND ', $where)) : '';
+            $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id' . $where_sql);
+            $count_stmt->execute($params);
+            $total = (int)$count_stmt->fetchColumn();
+
+            $data_params = $params;
+            $data_params[] = $per_page;
+            $data_params[] = $offset;
+
+            $stmt = $pdo->prepare('SELECT i.id, i.order_id, i.customer_id, c.name AS customer_name, i.issue_date, i.due_date, i.sub_total, i.cgst, i.sgst, i.grand_total, i.status, i.pricing_type FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id' . $where_sql . ' ORDER BY i.issue_date DESC LIMIT ? OFFSET ?');
+            $stmt->execute($data_params);
+
+            echo json_encode([
+                'success' => true,
+                'data' => $stmt->fetchAll(),
+                'pagination' => [
+                    'page' => $page,
+                    'per_page' => $per_page,
+                    'total' => $total,
+                    'total_pages' => (int)ceil($total / max(1, $per_page)),
+                ],
+            ]);
+            exit;
+        }
+
+        if ($resource === 'products') {
+            if (!$can_manage_admin && $user['role'] !== 'Sales Person') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $where = [];
+            $params = [];
+
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($search !== '') {
+                $where[] = '(p.id LIKE ? OR p.name LIKE ? OR c.name LIKE ?)';
+                $like = '%' . $search . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $status = trim((string)($_GET['status'] ?? ''));
+            if ($status !== '') {
+                $where[] = 'p.status = ?';
+                $params[] = $status;
+            }
+
+            $category_id = (int)($_GET['category_id'] ?? 0);
+            if ($category_id > 0) {
+                $where[] = 'p.category_id = ?';
+                $params[] = $category_id;
+            }
+
+            $low_stock_only = parse_bool_flag($_GET['low_stock_only'] ?? '0');
+            if ($low_stock_only) {
+                $where[] = 'p.stock <= p.reorderLevel';
+            }
+
+            [$page, $per_page, $offset] = parse_pagination($_GET);
+
+            $where_sql = count($where) ? (' WHERE ' . implode(' AND ', $where)) : '';
+            $count_stmt = $pdo->prepare('SELECT COUNT(*) FROM products p LEFT JOIN categories c ON c.id = p.category_id' . $where_sql);
+            $count_stmt->execute($params);
+            $total = (int)$count_stmt->fetchColumn();
+
+            $data_params = $params;
+            $data_params[] = $per_page;
+            $data_params[] = $offset;
+
+            $stmt = $pdo->prepare('SELECT p.id, p.name, p.category_id, c.name AS category_name, p.stock, p.price, p.price_tier_1, p.price_tier_2, p.price_tier_3, p.price_tier_4, p.status, p.priceUnit, p.gstRate, p.reorderLevel, p.primary_image_path, (p.stock <= p.reorderLevel) AS low_stock FROM products p LEFT JOIN categories c ON c.id = p.category_id' . $where_sql . ' ORDER BY p.created_at DESC LIMIT ? OFFSET ?');
+            $stmt->execute($data_params);
+
+            echo json_encode([
+                'success' => true,
+                'data' => $stmt->fetchAll(),
+                'pagination' => [
+                    'page' => $page,
+                    'per_page' => $per_page,
+                    'total' => $total,
+                    'total_pages' => (int)ceil($total / max(1, $per_page)),
+                ],
+            ]);
+            exit;
+        }
+
+        if ($resource === 'categories') {
+            if (!$can_manage_admin && $user['role'] !== 'Sales Person') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $stmt = $pdo->query('SELECT id, name FROM categories ORDER BY name ASC');
+            echo json_encode(['success' => true, 'data' => $stmt->fetchAll()]);
             exit;
         }
 
@@ -351,6 +569,108 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             echo json_encode(['success' => true, 'message' => 'Settings updated successfully.']);
+            exit;
+        }
+
+        if ($action === 'save_category') {
+            if (!$can_manage_admin) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $id = isset($payload['id']) ? (int)$payload['id'] : 0;
+            $name = trim((string)($payload['name'] ?? ''));
+
+            if ($name === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'name is required.']);
+                exit;
+            }
+
+            if ($id > 0) {
+                $stmt = $pdo->prepare('UPDATE categories SET name = ? WHERE id = ?');
+                $stmt->execute([$name, $id]);
+                echo json_encode(['success' => true, 'message' => 'Category updated successfully.']);
+                exit;
+            }
+
+            $stmt = $pdo->prepare('INSERT INTO categories (name) VALUES (?)');
+            $stmt->execute([$name]);
+            echo json_encode(['success' => true, 'message' => 'Category created successfully.', 'id' => (int)$pdo->lastInsertId()]);
+            exit;
+        }
+
+        if ($action === 'save_product') {
+            if (!$can_manage_admin) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $product_id = trim((string)($payload['id'] ?? ''));
+            $name = trim((string)($payload['name'] ?? ''));
+            $category_id = (int)($payload['category_id'] ?? 0);
+            $stock = (int)($payload['stock'] ?? 0);
+            $price_tier_1 = (float)($payload['price_tier_1'] ?? 0);
+            $price_tier_2 = (float)($payload['price_tier_2'] ?? 0);
+            $price_tier_3 = (float)($payload['price_tier_3'] ?? 0);
+            $price_tier_4 = (float)($payload['price_tier_4'] ?? 0);
+            $status = trim((string)($payload['status'] ?? 'Active'));
+            $price_unit = trim((string)($payload['priceUnit'] ?? 'sheet'));
+            $gst_rate = (int)($payload['gstRate'] ?? 18);
+            $reorder_level = (int)($payload['reorderLevel'] ?? 10);
+
+            if ($product_id === '' || $name === '' || $category_id <= 0) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'id, name and category_id are required.']);
+                exit;
+            }
+
+            $base_price = (float)($payload['price'] ?? $price_tier_1);
+
+            $stmt_check = $pdo->prepare('SELECT id FROM products WHERE id = ? LIMIT 1');
+            $stmt_check->execute([$product_id]);
+            $exists = (bool)$stmt_check->fetchColumn();
+
+            if ($exists) {
+                $sql = 'UPDATE products SET name = ?, category_id = ?, stock = ?, price = ?, price_tier_1 = ?, price_tier_2 = ?, price_tier_3 = ?, price_tier_4 = ?, status = ?, priceUnit = ?, gstRate = ?, reorderLevel = ? WHERE id = ?';
+                $pdo->prepare($sql)->execute([$name, $category_id, $stock, $base_price, $price_tier_1, $price_tier_2, $price_tier_3, $price_tier_4, $status, $price_unit, $gst_rate, $reorder_level, $product_id]);
+                echo json_encode(['success' => true, 'message' => 'Product updated successfully.']);
+                exit;
+            }
+
+            $sql = 'INSERT INTO products (id, name, category_id, stock, price, price_tier_1, price_tier_2, price_tier_3, price_tier_4, status, priceUnit, gstRate, reorderLevel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            $pdo->prepare($sql)->execute([$product_id, $name, $category_id, $stock, $base_price, $price_tier_1, $price_tier_2, $price_tier_3, $price_tier_4, $status, $price_unit, $gst_rate, $reorder_level]);
+            echo json_encode(['success' => true, 'message' => 'Product created successfully.']);
+            exit;
+        }
+
+        if ($action === 'delete_product') {
+            if (!$can_manage_admin) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Forbidden']);
+                exit;
+            }
+
+            $product_id = trim((string)($payload['product_id'] ?? ''));
+            if ($product_id === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'product_id is required.']);
+                exit;
+            }
+
+            $stmt_orders = $pdo->prepare('SELECT COUNT(*) FROM order_items WHERE product_id = ?');
+            $stmt_orders->execute([$product_id]);
+            if ((int)$stmt_orders->fetchColumn() > 0) {
+                http_response_code(409);
+                echo json_encode(['success' => false, 'message' => 'Product cannot be deleted because it is used in orders.']);
+                exit;
+            }
+
+            $stmt = $pdo->prepare('DELETE FROM products WHERE id = ?');
+            $stmt->execute([$product_id]);
+            echo json_encode(['success' => true, 'message' => 'Product deleted successfully.']);
             exit;
         }
 
