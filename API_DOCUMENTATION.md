@@ -34,14 +34,13 @@ Authenticate customer/sub-user/sales users.
 - **Request Body:** form-data or JSON
   - `email` (required)
   - `password` (required)
-  - `app_role` (optional, e.g. `Customer`, `Sub-user`, `Sales Person`)
+  - `app_role` (optional, e.g. `Customer`, `Sub-user`, `Sales Person`). If omitted, the API uses the authenticated user's role from the database.
 
 **Example request body**
 ```json
 {
   "email": "customer@example.com",
-  "password": "secret123",
-  "app_role": "Customer"
+  "password": "secret123"
 }
 ```
 
@@ -51,6 +50,7 @@ Authenticate customer/sub-user/sales users.
   "success": true,
   "token": "<64-char-hex-token>",
   "expires_in": 3600,
+  "app_role": "Customer",
   "user": {
     "id": 12,
     "name": "Acme Customer",

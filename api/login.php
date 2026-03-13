@@ -51,7 +51,12 @@ try {
         $user['pricing_type'] = (int)$customer['pricing_type'];
     }
 
-    if ($app_role && $user['role'] !== $app_role) {
+    $resolved_app_role = is_string($app_role) ? trim($app_role) : '';
+    if ($resolved_app_role === '') {
+        $resolved_app_role = $user['role'];
+    }
+
+    if ($user['role'] !== $resolved_app_role) {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'This account does not have access to the requested app role.']);
         exit;
@@ -66,6 +71,7 @@ try {
         'success' => true,
         'token' => $token,
         'expires_in' => $token_ttl_minutes * 60,
+        'app_role' => $resolved_app_role,
         'user' => $user,
     ]);
 } catch (PDOException $e) {
